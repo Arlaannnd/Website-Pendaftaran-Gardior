@@ -1,0 +1,15 @@
+# Cache lokal Vercel & Supabase CLI
+.vercel/
+.supabase/
+
+# File environment rahasia (jika suatu saat dipakai)
+.env
+.env.local
+
+# Folder lokal AI agent
+.antigravity/
+.agent/
+
+# File sampah sistem operasi
+Thumbs.db
+.DS_Store

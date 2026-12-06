@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifikasi — Gardior FA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-notif">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="sp-navbar">
+    <div class="sp-navbar-inner">
+      <a href="dashboard.html" class="sp-logo-link">
+        <img src="assets/logo-gardior.png" alt="Gardior FA Logo" class="sp-logo-img" />
+        <div class="sp-logo-text">
+          <span class="sp-logo-brand">GARDIOR FA</span>
+          <span class="sp-logo-sub">AKADEMI FUTSAL</span>
+        </div>
+      </a>
+      <div class="sp-nav-icons">
+        <!-- Profile icon -->
+        <button class="sp-icon-btn" id="nProfileBtn" title="Profil" aria-label="Profil">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+        </button>
+        <!-- Document / formulir icon -->
+        <button class="sp-icon-btn" id="nFormBtn" title="Formulir" aria-label="Formulir">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="sp-page-header">
+    <h1 class="sp-page-title">Notifikasi</h1>
+    <p class="sp-page-subtitle">Pantau perkembangan formulir dan seleksi pendaftaran Anda.</p>
+    <div class="sp-title-bar"></div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="notif-main">
+    <div class="notif-card">
+
+      <!-- Header: jumlah riwayat -->
+      <p class="notif-count-label">3 Riwayat</p>
+
+      <!-- ITEM 1: BARU — ditolak -->
+      <div class="notif-item notif-item-unread" id="notif1" role="button" tabindex="0"
+        onclick="window.location.href='status-pendaftaran.html'">
+        <div class="notif-item-left">
+          <span class="notif-dot notif-dot-red"></span>
+          <div class="notif-body">
+            <p class="notif-title notif-title-unread">
+              Pendaftaran ditolak: Dokumen identitas tidak terbaca jelas.
+            </p>
+            <p class="notif-sub">Ketuk untuk melihat alasan lengkap dan mengunggah ulang dokumen.</p>
+          </div>
+        </div>
+        <span class="notif-badge-baru">BARU</span>
+      </div>
+
+      <div class="notif-divider"></div>
+
+      <!-- ITEM 2: dibaca — disetujui -->
+      <div class="notif-item notif-item-read" id="notif2" role="button" tabindex="0"
+        onclick="window.location.href='status-pendaftaran.html'">
+        <div class="notif-item-left">
+          <div class="notif-body">
+            <p class="notif-title">Pendaftaran berhasil! Anda disetujui.</p>
+            <p class="notif-sub">
+              <span class="notif-check-icon">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                  <polyline points="22 4 12 14.01 9 11.01" />
+                </svg>
+              </span>
+              Tahap verifikasi data pendaftar rampung
+            </p>
+          </div>
+        </div>
+        <span class="notif-read-label">dibaca</span>
+      </div>
+
+      <div class="notif-divider"></div>
+
+      <!-- ITEM 3: dibaca — terkirim -->
+      <div class="notif-item notif-item-read" id="notif3" role="button" tabindex="0"
+        onclick="window.location.href='status-pendaftaran.html'">
+        <div class="notif-item-left">
+          <div class="notif-body">
+            <p class="notif-title">Pendaftaran terkirim dan menunggu verifikasi.</p>
+            <p class="notif-sub">
+              <span class="notif-check-icon">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
+              Formulir diterima sistem Gardior FA
+            </p>
+          </div>
+        </div>
+        <span class="notif-read-label">dibaca</span>
+      </div>
+
+    </div><!-- /.notif-card -->
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand"><strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.</span>
+      <span class="footer-copy">© 2026 Gardior FA. All Rights Reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toastMsg" class="toast-msg hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

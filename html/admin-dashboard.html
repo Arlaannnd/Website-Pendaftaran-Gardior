@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dasbor Admin — Gardior FA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-admin-dash">
+  <!-- ===== NAVBAR ===== -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="admin-beranda.html" class="brand" aria-label="Gardior FA Beranda Admin">
+        <img src="assets/logo-gardior.png" alt="Logo Gardior FA" class="brand-logo"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="brand-logo-fallback" aria-hidden="true">
+          <svg viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2L36 8V21C36 31.2 29.1 39.2 20 42C10.9 39.2 4 31.2 4 21V8L20 2Z" fill="#0E5AF2"
+              stroke="#08245E" stroke-width="2.2" />
+            <path d="M20 6L32 10.5V20.8C32 28.8 26.8 35.1 20 37.5C13.2 35.1 8 28.8 8 20.8V10.5L20 6Z" fill="#1D6FF8" />
+            <circle cx="20" cy="21" r="6.5" fill="#FFFFFF" stroke="#08245E" stroke-width="1.5" />
+            <path d="M20 16.5L23.3 18.9L22 22.8H18L16.7 18.9L20 16.5Z" fill="#08245E" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">GARDIOR FA</span>
+          <span class="brand-sub">AKADEMI FUTSAL</span>
+        </span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="admin-beranda.html" class="btn btn-primary btn-admin-pill">Beranda Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="sp-page-header">
+    <h1 class="sp-page-title">Dasbor Admin</h1>
+    <p class="sp-page-subtitle">Verifikasi pendaftar dan kelola anggota akademi.</p>
+    <div class="sp-title-bar"></div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="ad-main">
+    <!-- Top Tab Switcher -->
+    <div class="ad-tabs-wrap">
+      <div class="ad-tabs" role="tablist">
+        <a href="admin-dashboard.html" class="ad-tab is-active" role="tab" aria-selected="true">
+          <span>Pendaftar</span>
+          <span class="ad-tab-count" id="adTabPendaftarCount">5</span>
+        </a>
+        <a href="admin-kelola-anggota.html" class="ad-tab" role="tab" aria-selected="false">
+          <span>Anggota</span>
+          <span class="ad-tab-count" id="adTabAnggotaCount">28</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Status Registrasi Card -->
+    <section class="ad-summary-card" aria-label="Status Registrasi">
+      <div class="ad-summary-top">
+        <div class="ad-summary-heading">
+          <span class="ad-summary-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+          </span>
+          <span class="ad-summary-title">STATUS REGISTRASI</span>
+        </div>
+        <span class="ad-summary-total" id="adSummaryTotal">5 Pendaftar</span>
+      </div>
+
+      <!-- Segmented Color Bar -->
+      <div class="ad-progress-bars" aria-hidden="true">
+        <span class="ad-pbar ad-pbar-amber"></span>
+        <span class="ad-pbar ad-pbar-cyan"></span>
+        <span class="ad-pbar ad-pbar-blue"></span>
+        <span class="ad-pbar ad-pbar-green"></span>
+        <span class="ad-pbar ad-pbar-red"></span>
+      </div>
+
+      <!-- 5 Status Boxes -->
+      <div class="ad-stat-grid">
+        <div class="ad-stat-box ad-stat-amber">
+          <span class="ad-stat-label">Menunggu</span>
+          <div class="ad-stat-value"><strong id="countMenunggu">1</strong> <span>anak</span></div>
+        </div>
+        <div class="ad-stat-box ad-stat-cyan">
+          <span class="ad-stat-label">Disetujui</span>
+          <div class="ad-stat-value"><strong id="countDisetujui">1</strong> <span>anak</span></div>
+        </div>
+        <div class="ad-stat-box ad-stat-blue">
+          <span class="ad-stat-label">Dihubungi</span>
+          <div class="ad-stat-value"><strong id="countDihubungi">1</strong> <span>anak</span></div>
+        </div>
+        <div class="ad-stat-box ad-stat-green">
+          <span class="ad-stat-label">Selesai<br />Terverifikasi</span>
+          <div class="ad-stat-value"><strong id="countSelesai">1</strong> <span>anak</span></div>
+        </div>
+        <div class="ad-stat-box ad-stat-red">
+          <span class="ad-stat-label">Ditolak / Arsip</span>
+          <div class="ad-stat-value"><strong id="countDitolak">1</strong> <span>anak</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search Input -->
+    <div class="ad-search-wrap">
+      <span class="ad-search-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </span>
+      <input type="text" id="adSearchInput" class="ad-search-input" placeholder="Cari nama pendaftar..."
+        aria-label="Cari nama pendaftar" />
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="ad-filters" role="group" aria-label="Filter status pendaftar">
+      <button type="button" class="ad-filter-pill is-active" data-filter="all">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14" />
+          <line x1="4" y1="10" x2="4" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="12" />
+          <line x1="12" y1="8" x2="12" y2="3" />
+          <line x1="20" y1="21" x2="20" y2="16" />
+          <line x1="20" y1="12" x2="20" y2="3" />
+          <line x1="1" y1="14" x2="7" y2="14" />
+          <line x1="9" y1="8" x2="15" y2="8" />
+          <line x1="17" y1="16" x2="23" y2="16" />
+        </svg>
+        SEMUA
+      </button>
+      <button type="button" class="ad-filter-pill" data-filter="menunggu">
+        <span class="ad-dot ad-dot-amber"></span> Menunggu
+      </button>
+      <button type="button" class="ad-filter-pill" data-filter="disetujui">
+        <span class="ad-dot ad-dot-cyan"></span> Disetujui
+      </button>
+      <button type="button" class="ad-filter-pill" data-filter="dihubungi">
+        <span class="ad-dot ad-dot-blue"></span> Dihubungi
+      </button>
+      <button type="button" class="ad-filter-pill" data-filter="selesai">
+        <span class="ad-dot ad-dot-green"></span> Selesai
+      </button>
+      <button type="button" class="ad-filter-pill" data-filter="ditolak">
+        <span class="ad-dot ad-dot-red"></span> Ditolak
+      </button>
+    </div>
+
+    <!-- Applicants List -->
+    <div class="ad-list" id="adApplicantList"></div>
+
+    <!-- Empty State -->
+    <div class="ad-empty hidden" id="adEmptyState">
+      Tidak ada pendaftar yang cocok dengan pencarian atau filter Anda.
+    </div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.
+      </p>
+      <p class="footer-copy">&copy; 2026 Gardior FA. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

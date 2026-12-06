@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — Gardior FA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-auth">
+  <main class="auth-main">
+    <section class="auth-card" aria-label="Portal Masuk Gardior FA">
+      <!-- Header Gelap Kartu -->
+      <div class="auth-card-header">
+        <a href="index.html" class="auth-logo-link" title="Kembali ke Beranda"
+          aria-label="Kembali ke Beranda Gardior FA">
+          <img src="assets/logo-gardior.png" alt="Logo Gardior FA" class="auth-logo"
+            onerror="this.style.display='none';" />
+        </a>
+        <h1 class="auth-title">Selamat Datang</h1>
+        <p class="auth-subtitle">Portal resmi calon siswa akademi futsal Gardior FA.</p>
+      </div>
+
+      <!-- Body Kartu -->
+      <div class="auth-card-body">
+        <!-- Tab Switcher -->
+        <div class="auth-tabs" role="tablist" aria-label="Pilih Masuk atau Daftar Akun">
+          <button type="button" class="auth-tab is-active" id="tabLogin" role="tab" aria-selected="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            <span>Masuk</span>
+          </button>
+
+          <a href="register.html" class="auth-tab" id="tabRegister" role="tab" aria-selected="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="8.5" cy="7" r="4" />
+              <line x1="20" y1="8" x2="20" y2="14" />
+              <line x1="23" y1="11" x2="17" y2="11" />
+            </svg>
+            <span>Daftar Akun</span>
+          </a>
+        </div>
+
+        <!-- Form Masuk -->
+        <form id="loginPageForm" class="auth-form">
+          <div class="auth-field">
+            <label for="authIdentifier">Email atau Nomor WhatsApp</label>
+            <div class="input-with-icon">
+              <span class="input-icon-left" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+                </svg>
+              </span>
+              <input type="text" id="authIdentifier" placeholder="nama@email.com atau 08123456xxx" required />
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="authPassword">Kata Sandi</label>
+            <div class="input-with-icon has-right-icon">
+              <span class="input-icon-left" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input type="password" id="authPassword" placeholder="Masukkan kata sandi akun" required />
+              <button type="button" class="input-icon-right" id="togglePassword"
+                aria-label="Tampilkan atau sembunyikan kata sandi">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" id="eyeIcon">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="authSubmitBtn">
+            Masuk ke Akun
+          </button>
+        </form>
+
+        <!-- Promo Banner Mini di Dalam Kartu -->
+        <div class="auth-promo-banner">
+          <img src="assets/login-banner.png" alt="Pemain Gardior FA" class="auth-promo-img"
+            onerror="this.src='assets/hero-team.png';" />
+          <div class="auth-promo-overlay"></div>
+          <div class="auth-promo-text">
+            <span class="auth-promo-kicker">AKADEMI UNGGULAN</span>
+            <span class="auth-promo-title">Bentuk Karakter Juara</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.
+      </p>
+      <p class="footer-copy">&copy; 2026 Gardior FA. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

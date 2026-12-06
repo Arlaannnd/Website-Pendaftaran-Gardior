@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulir Pendaftaran Berkas — Gardior FA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-form">
+  <!-- Navbar Sederhana -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="dashboard.html" class="brand" aria-label="Kembali ke Beranda Anggota Gardior FA">
+        <img src="assets/logo-gardior.png" alt="Logo Gardior FA" class="brand-logo"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="brand-logo-fallback" aria-hidden="true">
+          <svg viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2L36 8V21C36 31.2 29.1 39.2 20 42C10.9 39.2 4 31.2 4 21V8L20 2Z" fill="#0E5AF2"
+              stroke="#08245E" stroke-width="2.2" />
+            <path d="M20 6L32 10.5V20.8C32 28.8 26.8 35.1 20 37.5C13.2 35.1 8 28.8 8 20.8V10.5L20 6Z" fill="#1D6FF8" />
+            <circle cx="20" cy="21" r="6.5" fill="#FFFFFF" stroke="#08245E" stroke-width="1.5" />
+            <path d="M20 16.5L23.3 18.9L22 22.8H18L16.7 18.9L20 16.5Z" fill="#08245E" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">GARDIOR FA</span>
+          <span class="brand-sub">AKADEMI FUTSAL</span>
+        </span>
+      </a>
+    </div>
+  </header>
+
+  <main class="form-main">
+    <div class="form-container">
+      <!-- Judul Halaman -->
+      <div class="form-page-header">
+        <h1 class="form-page-title">Formulir Pendaftaran</h1>
+        <p class="form-page-subtitle">Isi data dengan benar. Hanya 3 langkah singkat.</p>
+        <div class="form-title-accent" aria-hidden="true"></div>
+      </div>
+
+      <!-- Stepper Card (Step 3 Aktif) -->
+      <div class="stepper-card" role="navigation" aria-label="Tahapan Pendaftaran">
+        <div class="stepper-item is-done">
+          <span class="stepper-circle">✓</span>
+          <span class="stepper-label">Data Diri</span>
+        </div>
+
+        <div class="stepper-line is-done" aria-hidden="true"></div>
+
+        <div class="stepper-item is-done">
+          <span class="stepper-circle">✓</span>
+          <span class="stepper-label">Wali</span>
+        </div>
+
+        <div class="stepper-line is-done" aria-hidden="true"></div>
+
+        <div class="stepper-item is-active">
+          <span class="stepper-circle">3</span>
+          <span class="stepper-label">Berkas</span>
+        </div>
+      </div>
+
+      <!-- Kartu Formulir: Dokumen dan Berkas Pendaftaran -->
+      <section class="reg-form-card" aria-label="Unggah Dokumen dan Berkas Pendaftaran">
+        <form id="berkasStandaloneForm" novalidate>
+          <div class="reg-section-head">
+            <span class="dot-blue" aria-hidden="true"></span>
+            <h2 class="reg-section-title">Dokumen dan Berkas Pendaftaran</h2>
+          </div>
+
+          <div class="reg-fields-stack">
+            <!-- Field 1: Pas Foto (Terunggah) -->
+            <div class="reg-field">
+              <label for="bPasFoto">
+                <span>Pas Foto Calon Siswa (Terbaru) <span class="req-star">*</span></span>
+              </label>
+              <p class="field-helper">Latar belakang polos, tampak depan wajah jelas, maks. 2 MB.</p>
+
+              <input type="file" id="bPasFoto" accept="image/*" class="sr-only" />
+              <div class="uploaded-file-card" id="pasFotoPreviewCard">
+                <div class="uploaded-file-left">
+                  <img src="assets/pasfoto-sample.png" alt="Preview Pas Foto" class="uploaded-thumb"
+                    id="bPasFotoThumb" />
+                  <div class="uploaded-meta">
+                    <div class="uploaded-name" id="bPasFotoName">pasfoto_rafi_2026.jpg</div>
+                    <div class="uploaded-sub">
+                      <span id="bPasFotoSize">1.2 MB</span>
+                      <span class="meta-dot">•</span>
+                      <span class="status-valid">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                          <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                        </svg>
+                        Valid
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="btn-file-action" id="btnGantiPasFoto">Ganti</button>
+              </div>
+            </div>
+
+            <!-- Field 2: Dokumen Identitas (Dropzone) -->
+            <div class="reg-field">
+              <label for="bDokumen">
+                <span>Dokumen Identitas (KIA / Kartu Pelajar / Akta) <span class="req-star">*</span></span>
+              </label>
+              <p class="field-helper">Bukti sah penentuan kategori usia (U-9, U-11, U-13, U-17).</p>
+
+              <input type="file" id="bDokumen" accept=".pdf,image/png,image/jpeg" class="sr-only" />
+
+              <div class="dropzone-box" id="dokumenDropzone">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <div class="dropzone-title">Pilih Berkas atau Tarik ke Sini</div>
+                <div class="dropzone-sub">Mendukung PDF, PNG, JPG (Maksimal 2 MB)</div>
+                <button type="button" class="btn-file-action" id="btnBrowseDokumen">Jelajahi Berkas</button>
+              </div>
+
+              <!-- Preview jika Dokumen sudah dipilih -->
+              <div class="uploaded-file-card hidden" id="dokumenPreviewCard">
+                <div class="uploaded-file-left">
+                  <div class="uploaded-doc-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                  </div>
+                  <div class="uploaded-meta">
+                    <div class="uploaded-name" id="bDokumenName">dokumen_identitas.pdf</div>
+                    <div class="uploaded-sub">
+                      <span id="bDokumenSize">0.8 MB</span>
+                      <span class="meta-dot">•</span>
+                      <span class="status-valid">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                          <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                        </svg>
+                        Valid
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="btn-file-action" id="btnGantiDokumen">Ganti</button>
+              </div>
+            </div>
+
+            <!-- Checkbox Pernyataan -->
+            <label class="reg-checkbox">
+              <input type="checkbox" id="bSetuju" required />
+              <span>
+                Saya menyatakan bahwa seluruh berkas dan data yang dilampirkan adalah
+                <strong>asli, sah, dan dapat dipertanggungjawabkan</strong> secara hukum.
+              </span>
+            </label>
+          </div>
+
+          <p class="auth-error hidden" id="berkasError" role="alert"></p>
+
+          <!-- Footer Kartu Formulir -->
+          <div class="reg-card-footer">
+            <div class="reg-progress-info">
+              <span class="dot-blue" aria-hidden="true"></span>
+              <span class="reg-step-text">LANGKAH 3 : VERIFIKASI BERKAS</span>
+              <span class="reg-sep">|</span>
+              <span class="reg-prog-text">Progres</span>
+              <span class="reg-prog-pill">3/3</span>
+            </div>
+
+            <div class="reg-footer-actions">
+              <a href="formulir-ortu.html" class="btn btn-soft-gray">
+                Kembali
+              </a>
+              <button type="submit" class="btn btn-primary btn-next-step">
+                Kirim Pendaftaran
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.
+      </p>
+      <p class="footer-copy">&copy; 2026 Gardior FA. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

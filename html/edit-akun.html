@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Akun — Gardior FA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="..styles.css" />
+</head>
+
+<body class="page-edit-akun">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="ea-navbar">
+    <div class="ea-navbar-inner">
+      <a href="profil.html" class="sp-logo-link">
+        <img src="assets/logo-gardior.png" alt="Gardior FA Logo" class="sp-logo-img" />
+        <div class="sp-logo-text">
+          <span class="sp-logo-brand">GARDIOR FA</span>
+          <span class="sp-logo-sub">AKADEMI FUTSAL</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="sp-page-header">
+    <h1 class="sp-page-title">Edit Akun</h1>
+    <p class="sp-page-subtitle">Perbarui informasi akun dan kredensial Anda.</p>
+    <div class="sp-title-bar"></div>
+  </div>
+
+  <!-- ===== FORM CARD ===== -->
+  <main class="ea-main">
+    <div class="ea-card">
+      <form id="editAkunForm" class="auth-form" novalidate>
+
+        <!-- Nama Lengkap -->
+        <div class="auth-field">
+          <label for="eaNama">
+            Nama Lengkap Calon Siswa / Wali <span class="req-star">*</span>
+          </label>
+          <div class="input-with-icon">
+            <span class="input-icon-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" />
+              </svg>
+            </span>
+            <input id="eaNama" name="nama" type="text" placeholder="Muhammad Rafi" autocomplete="name" />
+          </div>
+        </div>
+
+        <!-- Email Aktif -->
+        <div class="auth-field">
+          <label for="eaEmail">
+            Email Aktif <span class="req-star">*</span>
+          </label>
+          <div class="input-with-icon">
+            <span class="input-icon-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" />
+              </svg>
+            </span>
+            <input id="eaEmail" name="email" type="email" placeholder="bambang.sudarsono@gmail.com"
+              autocomplete="email" />
+          </div>
+        </div>
+
+        <!-- Nomor WhatsApp -->
+        <div class="auth-field">
+          <label for="eaWa">
+            Nomor WhatsApp <span class="req-star">*</span>
+          </label>
+          <div class="input-with-icon">
+            <span class="input-icon-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.42 2 2 0 0 1 3.6 1.26h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 16z" />
+              </svg>
+            </span>
+            <input id="eaWa" name="wa" type="tel" placeholder="081234567890" autocomplete="tel" />
+          </div>
+        </div>
+
+        <!-- Kata Sandi Lama -->
+        <div class="auth-field">
+          <label for="eaOldPass">
+            Kata Sandi Lama <span class="req-star">*</span>
+          </label>
+          <div class="input-with-icon has-right-icon">
+            <span class="input-icon-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <input id="eaOldPass" name="oldPass" type="password" placeholder="Minimal 8 karakter"
+              autocomplete="current-password" />
+            <button type="button" class="input-icon-right" data-target="eaOldPass"
+              aria-label="Tampilkan kata sandi lama">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kata Sandi Baru -->
+        <div class="auth-field">
+          <label for="eaNewPass">
+            Kata Sandi Baru <span class="req-star">*</span>
+          </label>
+          <div class="input-with-icon has-right-icon">
+            <span class="input-icon-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <input id="eaNewPass" name="newPass" type="password" placeholder="Minimal 8 karakter"
+              autocomplete="new-password" />
+            <button type="button" class="input-icon-right" data-target="eaNewPass"
+              aria-label="Tampilkan kata sandi baru">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Konfirmasi Kata Sandi -->
+        <div class="auth-field">
+          <label for="eaConfirmPass">
+            Konfirmasi Kata Sandi <span class="req-star">*</span>
+          </label>
+          <div class="input-with-icon has-right-icon">
+            <span class="input-icon-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </span>
+            <input id="eaConfirmPass" name="confirmPass" type="password" placeholder="Ulangi kata sandi"
+              autocomplete="new-password" />
+            <button type="button" class="input-icon-right" data-target="eaConfirmPass"
+              aria-label="Tampilkan konfirmasi kata sandi">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Error msg -->
+        <p id="eaError" class="auth-error hidden"></p>
+
+        <!-- Actions -->
+        <div class="ea-form-footer">
+          <button type="button" class="btn ea-btn-batal" id="eaBatalBtn">Batal</button>
+          <button type="submit" class="btn btn-primary ea-btn-simpan">Simpan Perubahan</button>
+        </div>
+
+      </form>
+    </div><!-- /.ea-card -->
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="footer-brand"><strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.</span>
+      <span class="footer-copy">© 2026 Gardior FA. All Rights Reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

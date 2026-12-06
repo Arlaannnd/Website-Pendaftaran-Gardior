@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gardior FA — Beranda Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-admin-home">
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="admin-beranda.html" class="brand" aria-label="Gardior FA Beranda Admin">
+        <img src="assets/logo-gardior.png" alt="Logo Gardior FA" class="brand-logo"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="brand-logo-fallback" aria-hidden="true">
+          <svg viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2L36 8V21C36 31.2 29.1 39.2 20 42C10.9 39.2 4 31.2 4 21V8L20 2Z" fill="#0E5AF2"
+              stroke="#08245E" stroke-width="2.2" />
+            <path d="M20 6L32 10.5V20.8C32 28.8 26.8 35.1 20 37.5C13.2 35.1 8 28.8 8 20.8V10.5L20 6Z" fill="#1D6FF8" />
+            <circle cx="20" cy="21" r="6.5" fill="#FFFFFF" stroke="#08245E" stroke-width="1.5" />
+            <path d="M20 16.5L23.3 18.9L22 22.8H18L16.7 18.9L20 16.5Z" fill="#08245E" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">GARDIOR FA</span>
+          <span class="brand-sub">AKADEMI FUTSAL</span>
+        </span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="admin-dashboard.html" class="btn btn-primary btn-admin-pill">Dasbor Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- Hero Section (Admin View) -->
+      <section class="hero-card hero-card--member hero-card--admin" aria-label="Hero Gardior FA">
+        <img src="assets/hero-team.png" alt="Tim Futsal Gardior FA" class="hero-bg-img" />
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+          <button type="button" class="admin-edit-pill admin-edit-pill--hero" data-edit-section="hero"
+            aria-label="Edit Hero">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+            Edit
+          </button>
+
+          <h1 class="hero-title" id="adminHeroTitle">
+            Respect, Fairplay<br />
+            Together We Win!
+          </h1>
+          <p class="hero-description" id="adminHeroDesc">
+            Kembangkan bakat dan kemampuan futsal sejak dini bersama Gardior FA. Dapatkan
+            pembinaan yang terarah, pengalaman bermain, dan kesempatan untuk tumbuh
+            menjadi pemain yang lebih baik.
+          </p>
+
+          <div class="hero-cta-wrap">
+            <a href="formulir.html" class="btn btn-primary btn-hero">
+              Daftar Sekarang
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Informasi Akademi & Biaya Pendaftaran -->
+      <section class="section-block info-fee-grid admin-info-fee-grid"
+        aria-label="Informasi Akademi dan Biaya Pendaftaran">
+        <!-- Left Column: Informasi Akademi -->
+        <div class="grid-col">
+          <div class="section-header section-header--editable">
+            <div>
+              <h2 class="section-title">Informasi Akademi</h2>
+              <p class="section-subtitle">Semua yang perlu Anda ketahui sebelum mendaftar.</p>
+            </div>
+            <button type="button" class="admin-edit-pill admin-edit-pill--light" data-edit-section="info"
+              aria-label="Edit Informasi Akademi">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+              Edit
+            </button>
+          </div>
+
+          <div class="card card-schedule">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="3" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                  <path d="M9 16l2 2 4-4" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title">Jadwal &amp; Lokasi</h3>
+                <p class="card-sub" id="adminLokasiText">MAT Futsal, Peninggalan Utara, Ciledug.</p>
+              </div>
+            </div>
+
+            <div class="schedule-list">
+              <div class="schedule-row">
+                <span class="age-badge">U-9</span>
+                <span class="schedule-time" id="adminJadwalU9">Sabtu, 12.30 - 14.00 WIB</span>
+              </div>
+              <div class="schedule-row">
+                <span class="age-badge">U-11</span>
+                <span class="schedule-time" id="adminJadwalU11">Sabtu, 14.00 - 16.00 WIB</span>
+              </div>
+              <div class="schedule-row">
+                <span class="age-badge">U-13</span>
+                <span class="schedule-time" id="adminJadwalU13">Sabtu, 16.00 - 18.00 WIB</span>
+              </div>
+              <div class="schedule-row">
+                <span class="age-badge">U-16</span>
+                <span class="schedule-time" id="adminJadwalU16">Rabu, 19.00 - 21.00 WIB</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mini-cards-row">
+            <article class="card mini-card">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                </svg>
+              </div>
+              <h3 class="mini-card-title">Kelompok Usia</h3>
+              <p class="mini-card-text" id="adminKelompokText">U-9, U-11, U-13, dan U-17 dibimbing Pelatih Berlisensi.
+              </p>
+            </article>
+
+            <article class="card mini-card">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                </svg>
+              </div>
+              <h3 class="mini-card-title">Syarat</h3>
+              <p class="mini-card-text" id="adminSyaratText">Anak Usia 7-17 tahun, Pas Foto, Dokumen Identitas, Data
+                Wali.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Right Column: Biaya Pendaftaran -->
+        <div class="grid-col">
+          <div class="section-header section-header--editable">
+            <div>
+              <h2 class="section-title">Biaya Pendaftaran</h2>
+              <p class="section-subtitle">Struktur biaya transparan dan terjangkau.</p>
+            </div>
+            <button type="button" class="admin-edit-pill admin-edit-pill--light" data-edit-section="fee"
+              aria-label="Edit Biaya Pendaftaran">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+              </svg>
+              Edit
+            </button>
+          </div>
+
+          <div class="card card-fees">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  <path d="M6 12h.01M18 12h.01" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title">Rincian Biaya Masuk</h3>
+                <p class="card-sub" id="adminMusimText">Musim Ajaran 2026/2027</p>
+              </div>
+            </div>
+
+            <div class="fee-list">
+              <div class="fee-row">
+                <div class="fee-left">
+                  <div class="fee-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fee-name">Pendaftaran</div>
+                    <div class="fee-note">Sekali diawal pendaftaran</div>
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-price" id="adminFeeDaftar">Rp 50.000</div>
+                </div>
+              </div>
+
+              <div class="fee-row">
+                <div class="fee-left">
+                  <div class="fee-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fee-name">SPP Bulanan</div>
+                    <div class="fee-note">Bimbingan pelatih berlisensi</div>
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-price" id="adminFeeSpp">Rp 60.000</div>
+                  <div class="fee-unit">/ bulan</div>
+                </div>
+              </div>
+
+              <div class="fee-row">
+                <div class="fee-left">
+                  <div class="fee-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9.5" />
+                      <polygon points="12 7.5 15.5 10 14.2 14.2 9.8 14.2 8.5 10" fill="currentColor" stroke="none" />
+                      <line x1="12" y1="2.5" x2="12" y2="7.5" />
+                      <line x1="21" y1="9.5" x2="15.5" y2="10" />
+                      <line x1="18" y1="19.5" x2="14.2" y2="14.2" />
+                      <line x1="6" y1="19.5" x2="9.8" y2="14.2" />
+                      <line x1="3" y1="9.5" x2="8.5" y2="10" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fee-name">HTM Lapangan</div>
+                    <div class="fee-note">Fasilitas GOR</div>
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-price" id="adminFeeHtm">Rp 10.000</div>
+                  <div class="fee-unit">/ sesi</div>
+                </div>
+              </div>
+
+              <div class="fee-row">
+                <div class="fee-left">
+                  <div class="fee-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M16 3l5 3-2 4.5-2.5-1V21h-9V9.5L5 10.5 3 6l5-3c.8 1.5 2.3 2.5 4 2.5s3.2-1 4-2.5z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fee-name">Jersey Latihan/Tanding</div>
+                    <div class="fee-note">1 Set Official Gardior + Nama</div>
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-price" id="adminFeeJersey">Rp 150.000</div>
+                  <div class="fee-unit">/ jersey</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.
+      </p>
+      <p class="footer-copy">&copy; 2026 Gardior FA. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Modal Edit Konten Beranda -->
+  <div class="modal-backdrop hidden" id="adminEditModal" role="dialog" aria-modal="true"
+    aria-labelledby="adminEditModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="adminEditModalClose" aria-label="Tutup">&times;</button>
+      <div class="modal-header">
+        <h2 class="modal-title" id="adminEditModalTitle">Edit Konten</h2>
+        <p class="modal-subtitle" id="adminEditModalSub">Perbarui informasi halaman beranda Gardior FA.</p>
+      </div>
+      <form id="adminEditForm" class="modal-form">
+        <div id="adminEditFields" class="admin-edit-fields"></div>
+        <div class="ea-form-footer">
+          <button type="button" class="btn ea-btn-batal" id="adminEditCancel">Batal</button>
+          <button type="submit" class="btn btn-primary ea-btn-simpan">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

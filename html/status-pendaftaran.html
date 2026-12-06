@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status Pendaftaran — Gardior FA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-status">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="sp-navbar">
+    <div class="sp-navbar-inner">
+      <a href="dashboard.html" class="sp-logo-link">
+        <img src="assets/logo-gardior.png" alt="Gardior FA Logo" class="sp-logo-img" />
+        <div class="sp-logo-text">
+          <span class="sp-logo-brand">GARDIOR FA</span>
+          <span class="sp-logo-sub">AKADEMI FUTSAL</span>
+        </div>
+      </a>
+      <div class="sp-nav-icons">
+        <button class="sp-icon-btn" id="spProfileBtn" title="Profil" aria-label="Profil">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
+        </button>
+        <button class="sp-icon-btn" id="spNotifBtn" title="Notifikasi" aria-label="Notifikasi">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="sp-page-header">
+    <h1 class="sp-page-title">Status Pendaftaran</h1>
+    <p class="sp-page-subtitle">Pantau perkembangan formulir dan seleksi pendaftaran Anda.</p>
+    <div class="sp-title-bar"></div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="sp-main">
+    <div class="sp-grid">
+
+      <!-- LEFT CARD: Timeline -->
+      <div class="sp-card sp-card-left">
+        <div class="sp-card-header">
+          <div>
+            <span class="sp-student-label">CALON SISWA</span>
+            <h2 class="sp-student-name" id="spStudentName">Muhammad Rafi</h2>
+          </div>
+          <span class="sp-status-badge" id="spStatusBadge">
+            <span class="sp-badge-dot"></span> Disetujui
+          </span>
+        </div>
+
+        <!-- Timeline -->
+        <div class="sp-timeline">
+
+          <!-- Step 1: Menunggu Verifikasi (done) -->
+          <div class="sp-tl-item sp-tl-done">
+            <div class="sp-tl-left">
+              <div class="sp-tl-circle sp-tl-circle-done">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div class="sp-tl-line"></div>
+            </div>
+            <div class="sp-tl-content">
+              <p class="sp-tl-title">Menunggu Verifikasi</p>
+              <p class="sp-tl-desc">Formulir terkirim dan diperiksa admin.</p>
+            </div>
+          </div>
+
+          <!-- Step 2: Disetujui (active) -->
+          <div class="sp-tl-item sp-tl-active">
+            <div class="sp-tl-left">
+              <div class="sp-tl-circle sp-tl-circle-active">2</div>
+              <div class="sp-tl-line"></div>
+            </div>
+            <div class="sp-tl-content">
+              <p class="sp-tl-title">Disetujui</p>
+              <p class="sp-tl-desc">Data valid. Notifikasi berhasil dikirim.</p>
+            </div>
+          </div>
+
+          <!-- Step 3: Sudah Dihubungi (pending) -->
+          <div class="sp-tl-item sp-tl-pending">
+            <div class="sp-tl-left">
+              <div class="sp-tl-circle sp-tl-circle-pending">3</div>
+              <div class="sp-tl-line"></div>
+            </div>
+            <div class="sp-tl-content">
+              <p class="sp-tl-title">Sudah Dihubungi</p>
+              <p class="sp-tl-desc">Admin menghubungi via WhatsApp.</p>
+            </div>
+          </div>
+
+          <!-- Step 4: Selesai (pending) -->
+          <div class="sp-tl-item sp-tl-pending sp-tl-last">
+            <div class="sp-tl-left">
+              <div class="sp-tl-circle sp-tl-circle-pending">4</div>
+            </div>
+            <div class="sp-tl-content">
+              <p class="sp-tl-title">Selesai</p>
+              <p class="sp-tl-desc">Pembayaran dikonfirmasi, resmi jadi anggota.</p>
+            </div>
+          </div>
+
+        </div><!-- /.sp-timeline -->
+
+        <!-- Next Step Box -->
+        <div class="sp-next-box">
+          <div class="sp-next-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </div>
+          <div>
+            <p class="sp-next-title">Langkah berikutnya</p>
+            <p class="sp-next-sub">Selamat! Admin akan menghubungi Anda.</p>
+          </div>
+        </div>
+
+      </div><!-- /.sp-card-left -->
+
+      <!-- RIGHT CARD: Penolakan -->
+      <div class="sp-card sp-card-right">
+        <div class="sp-rejection-header">
+          <div class="sp-rejection-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+          </div>
+          <h3 class="sp-rejection-title">Pendaftaran Ditolak</h3>
+        </div>
+
+        <div class="sp-rejection-body">
+          <p class="sp-rejection-reason-label">Alasan Penolakan :</p>
+          <p class="sp-rejection-reason-text">
+            Dokumen Kartu Identitas Anak (KIA) dan pas foto kurang jelas / buram, serta batas usia kategori
+            U-15 melebihi batas kuota aktif. Silakan unggah ulang dokumen yang lebih jelas atau hubungi
+            admin.
+          </p>
+        </div>
+
+        <a href="formulir-berkas.html" class="btn btn-danger sp-rejection-btn">
+          Perbaiki Formulir &amp; Berkas
+        </a>
+      </div><!-- /.sp-card-right -->
+
+    </div><!-- /.sp-grid -->
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand"><strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.</span>
+      <span class="footer-copy">© 2026 Gardior FA. All Rights Reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toastMsg" class="toast-msg hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

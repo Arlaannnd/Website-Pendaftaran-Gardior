@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelola Anggota — Gardior FA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-admin-dash page-admin-members">
+  <!-- ===== NAVBAR ===== -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="admin-beranda.html" class="brand" aria-label="Gardior FA Beranda Admin">
+        <img src="assets/logo-gardior.png" alt="Logo Gardior FA" class="brand-logo"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="brand-logo-fallback" aria-hidden="true">
+          <svg viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2L36 8V21C36 31.2 29.1 39.2 20 42C10.9 39.2 4 31.2 4 21V8L20 2Z" fill="#0E5AF2"
+              stroke="#08245E" stroke-width="2.2" />
+            <path d="M20 6L32 10.5V20.8C32 28.8 26.8 35.1 20 37.5C13.2 35.1 8 28.8 8 20.8V10.5L20 6Z" fill="#1D6FF8" />
+            <circle cx="20" cy="21" r="6.5" fill="#FFFFFF" stroke="#08245E" stroke-width="1.5" />
+            <path d="M20 16.5L23.3 18.9L22 22.8H18L16.7 18.9L20 16.5Z" fill="#08245E" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">GARDIOR FA</span>
+          <span class="brand-sub">AKADEMI FUTSAL</span>
+        </span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="admin-beranda.html" class="btn btn-primary btn-admin-pill">Beranda Admin</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="sp-page-header">
+    <h1 class="sp-page-title">Dasbor Admin</h1>
+    <p class="sp-page-subtitle">Kelola data anggota resmi akademi.</p>
+    <div class="sp-title-bar"></div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="ad-main">
+    <!-- Top Tab Switcher -->
+    <div class="ad-tabs-wrap">
+      <div class="ad-tabs" role="tablist">
+        <a href="admin-dashboard.html" class="ad-tab" role="tab" aria-selected="false">
+          <span>Pendaftar</span>
+          <span class="ad-tab-count">5</span>
+        </a>
+        <a href="admin-kelola-anggota.html" class="ad-tab is-active" role="tab" aria-selected="true">
+          <span>Anggota</span>
+          <span class="ad-tab-count" id="akTabAnggotaCount">28</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Search Input -->
+    <div class="ad-search-wrap">
+      <span class="ad-search-icon" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </span>
+      <input type="text" id="akSearchInput" class="ad-search-input" placeholder="Cari nama anggota..."
+        aria-label="Cari nama anggota" />
+    </div>
+
+    <!-- Age Group Filter Pills -->
+    <div class="ak-filters" role="group" aria-label="Filter kelompok usia anggota">
+      <button type="button" class="ak-filter-pill is-active" data-age="all">
+        <span>Semua</span>
+        <span class="ak-pill-count ak-count-dark" id="akCountAll">28</span>
+      </button>
+      <button type="button" class="ak-filter-pill" data-age="U-9">
+        <span>U-9</span>
+        <span class="ak-pill-count ak-count-amber" id="akCountU9">6</span>
+      </button>
+      <button type="button" class="ak-filter-pill" data-age="U-11">
+        <span>U-11</span>
+        <span class="ak-pill-count ak-count-cyan" id="akCountU11">8</span>
+      </button>
+      <button type="button" class="ak-filter-pill" data-age="U-13">
+        <span>U-13</span>
+        <span class="ak-pill-count ak-count-green" id="akCountU13">8</span>
+      </button>
+      <button type="button" class="ak-filter-pill" data-age="U-17">
+        <span>U-17</span>
+        <span class="ak-pill-count ak-count-purple" id="akCountU17">6</span>
+      </button>
+    </div>
+
+    <!-- Members List -->
+    <div class="ad-list" id="akMemberList"></div>
+
+    <!-- Empty State -->
+    <div class="ad-empty hidden" id="akEmptyState">
+      Tidak ada anggota yang cocok dengan pencarian atau kategori usia Anda.
+    </div>
+
+    <!-- Load More -->
+    <div class="ak-loadmore-wrap" id="akLoadMoreWrap">
+      <p class="ak-showing-text" id="akShowingText">Menampilkan 4 dari 28 anggota</p>
+      <button type="button" class="ak-loadmore-btn" id="akLoadMoreBtn">
+        <span>Muat Lebih Banyak</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Export Excel CTA -->
+    <button type="button" class="ak-export-btn" id="akExportBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <path d="M9.5 13l5 4" />
+        <path d="M14.5 13l-5 4" />
+      </svg>
+      <span>Unduh Data (Excel)</span>
+    </button>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.
+      </p>
+      <p class="footer-copy">&copy; 2026 Gardior FA. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

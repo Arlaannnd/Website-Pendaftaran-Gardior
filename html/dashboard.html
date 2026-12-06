@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gardior FA — Beranda Anggota</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-member">
+  <!-- Header / Navbar (Setelah Login) -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="dashboard.html" class="brand" aria-label="Gardior FA Beranda">
+        <img src="assets/logo-gardior.png" alt="Logo Gardior FA" class="brand-logo"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="brand-logo-fallback" aria-hidden="true">
+          <svg viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2L36 8V21C36 31.2 29.1 39.2 20 42C10.9 39.2 4 31.2 4 21V8L20 2Z" fill="#0E5AF2"
+              stroke="#08245E" stroke-width="2.2" />
+            <path d="M20 6L32 10.5V20.8C32 28.8 26.8 35.1 20 37.5C13.2 35.1 8 28.8 8 20.8V10.5L20 6Z" fill="#1D6FF8" />
+            <circle cx="20" cy="21" r="6.5" fill="#FFFFFF" stroke="#08245E" stroke-width="1.5" />
+            <path d="M20 16.5L23.3 18.9L22 22.8H18L16.7 18.9L20 16.5Z" fill="#08245E" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">GARDIOR FA</span>
+          <span class="brand-sub">AKADEMI FUTSAL</span>
+        </span>
+      </a>
+
+      <!-- Member Nav Actions (3 Icons) -->
+      <div class="nav-member-actions">
+        <div class="nav-icon-wrap">
+          <button type="button" class="icon-btn" id="btnProfile" title="Profil Anggota" aria-label="Profil Anggota">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9.5" />
+              <circle cx="12" cy="9.5" r="3" />
+              <path d="M6.8 18.8c1.2-2.2 3.1-3.3 5.2-3.3s4 1.1 5.2 3.3" />
+            </svg>
+          </button>
+          <div class="nav-popover hidden" id="profilePopover">
+            <div class="popover-header">
+              <div class="popover-name" id="memberDisplayName">Anggota Gardior FA</div>
+              <div class="popover-meta" id="memberDisplayMeta">Portal Calon Siswa</div>
+            </div>
+            <div class="popover-divider"></div>
+            <a href="formulir.html" class="popover-item" style="display:block; text-decoration:none;">Isi Formulir
+              Pendaftaran</a>
+            <button type="button" class="popover-item popover-item--danger" id="btnLogout">Keluar</button>
+          </div>
+        </div>
+
+        <div class="nav-icon-wrap">
+          <button type="button" class="icon-btn" id="btnNotifications" title="Notifikasi" aria-label="Notifikasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </button>
+          <div class="nav-popover hidden" id="notifPopover">
+            <div class="popover-header">
+              <div class="popover-name">Notifikasi</div>
+              <div class="popover-meta">Pembaruan pendaftaran Anda</div>
+            </div>
+            <div class="popover-divider"></div>
+            <div class="notif-empty" id="notifBody">
+              Akun berhasil aktif. Silakan klik <strong>Daftar Sekarang</strong> untuk melengkapi formulir calon siswa.
+            </div>
+          </div>
+        </div>
+
+        <a href="formulir.html" class="icon-btn" id="btnFormulir" title="Formulir Pendaftaran"
+          aria-label="Formulir Pendaftaran">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="13" y2="17" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- Hero Section (Member View: Tanpa Stat Cards) -->
+      <section class="hero-card hero-card--member" aria-label="Hero Gardior FA">
+        <img src="assets/hero-team.png" alt="Tim Futsal Gardior FA" class="hero-bg-img" />
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+          <h1 class="hero-title">
+            Respect, Fairplay<br />
+            Together We Win!
+          </h1>
+          <p class="hero-description">
+            Kembangkan bakat dan kemampuan futsal sejak dini bersama Gardior FA. Dapatkan
+            pembinaan yang terarah, pengalaman bermain, dan kesempatan untuk tumbuh
+            menjadi pemain yang lebih baik.
+          </p>
+
+          <div class="hero-cta-wrap">
+            <a href="formulir.html" class="btn btn-primary btn-hero">
+              Daftar Sekarang
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Alur Pendaftaran -->
+      <section class="section-block" id="alur-pendaftaran">
+        <div class="section-header">
+          <h2 class="section-title">Alur Pendaftaran</h2>
+          <p class="section-subtitle">Lima langkah mudah menuju lapangan resmi Gardior FA.</p>
+        </div>
+
+        <div class="steps-wrapper">
+          <div class="steps-connector" aria-hidden="true"></div>
+          <div class="steps-grid">
+            <article class="step-card">
+              <div class="step-badge">1</div>
+              <h3 class="step-title">Buat akun &amp; login</h3>
+              <p class="step-desc">Daftar akun anggota baru secara instan di portal online.</p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-badge">2</div>
+              <h3 class="step-title">Isi formulir &amp; unggah</h3>
+              <p class="step-desc">Lengkapi data diri dan foto calon siswa secara lengkap.</p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-badge">3</div>
+              <h3 class="step-title">Verifikasi data</h3>
+              <p class="step-desc">Pengecekan kelengkapan profil pendaftar oleh tim admin.</p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-badge">4</div>
+              <h3 class="step-title">Kontak WhatsApp</h3>
+              <p class="step-desc">Konfirmasi administrasi pembayaran dan jadwal latihan.</p>
+            </article>
+
+            <article class="step-card">
+              <div class="step-badge">5</div>
+              <h3 class="step-title">Anggota Gardior FA</h3>
+              <p class="step-desc">Resmi bergabung dan siap turun ke sesi latihan perdana.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Informasi Akademi & Biaya Pendaftaran -->
+      <section class="section-block info-fee-grid" aria-label="Informasi Akademi dan Biaya Pendaftaran">
+        <!-- Left Column: Informasi Akademi -->
+        <div class="grid-col">
+          <div class="section-header">
+            <h2 class="section-title">Informasi Akademi</h2>
+            <p class="section-subtitle">Semua yang perlu Anda ketahui sebelum mendaftar.</p>
+          </div>
+
+          <div class="card card-schedule">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="3" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                  <path d="M9 16l2 2 4-4" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title">Jadwal &amp; Lokasi</h3>
+                <p class="card-sub">MAT Futsal, Peninggalan Utara, Ciledug.</p>
+              </div>
+            </div>
+
+            <div class="schedule-list">
+              <div class="schedule-row">
+                <span class="age-badge">U-9</span>
+                <span class="schedule-time">Sabtu, 12.30 - 14.00 WIB</span>
+              </div>
+              <div class="schedule-row">
+                <span class="age-badge">U-11</span>
+                <span class="schedule-time">Sabtu, 14.00 - 16.00 WIB</span>
+              </div>
+              <div class="schedule-row">
+                <span class="age-badge">U-13</span>
+                <span class="schedule-time">Sabtu, 16.00 - 18.00 WIB</span>
+              </div>
+              <div class="schedule-row">
+                <span class="age-badge">U-16</span>
+                <span class="schedule-time">Rabu, 19.00 - 21.00 WIB</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mini-cards-row">
+            <article class="card mini-card">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                </svg>
+              </div>
+              <h3 class="mini-card-title">Kelompok Usia</h3>
+              <p class="mini-card-text">U-9, U-11, U-13, dan U-17 dibimbing Pelatih Berlisensi.</p>
+            </article>
+
+            <article class="card mini-card">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                </svg>
+              </div>
+              <h3 class="mini-card-title">Syarat</h3>
+              <p class="mini-card-text">Anak Usia 7-17 tahun, Pas Foto, Dokumen Identitas, Data Wali.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Right Column: Biaya Pendaftaran -->
+        <div class="grid-col">
+          <div class="section-header">
+            <h2 class="section-title">Biaya Pendaftaran</h2>
+            <p class="section-subtitle">Struktur biaya transparan dan terjangkau.</p>
+          </div>
+
+          <div class="card card-fees">
+            <div class="card-head">
+              <div class="icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="20" height="12" rx="2" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  <path d="M6 12h.01M18 12h.01" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="card-title">Rincian Biaya Masuk</h3>
+                <p class="card-sub">Musim Ajaran 2026/2027</p>
+              </div>
+            </div>
+
+            <div class="fee-list">
+              <div class="fee-row">
+                <div class="fee-left">
+                  <div class="fee-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fee-name">Pendaftaran</div>
+                    <div class="fee-note">Sekali diawal pendaftaran</div>
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-price">Rp 50.000</div>
+                </div>
+              </div>
+
+              <div class="fee-row">
+                <div class="fee-left">
+                  <div class="fee-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path
+                        d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fee-name">SPP Bulanan</div>
+                    <div class="fee-note">Bimbingan pelatih berlisensi</div>
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-price">Rp 60.000</div>
+                  <div class="fee-unit">/ bulan</div>
+                </div>
+              </div>
+
+              <div class="fee-row">
+                <div class="fee-left">
+                  <div class="fee-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9.5" />
+                      <polygon points="12 7.5 15.5 10 14.2 14.2 9.8 14.2 8.5 10" fill="currentColor" stroke="none" />
+                      <line x1="12" y1="2.5" x2="12" y2="7.5" />
+                      <line x1="21" y1="9.5" x2="15.5" y2="10" />
+                      <line x1="18" y1="19.5" x2="14.2" y2="14.2" />
+                      <line x1="6" y1="19.5" x2="9.8" y2="14.2" />
+                      <line x1="3" y1="9.5" x2="8.5" y2="10" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fee-name">HTM Lapangan</div>
+                    <div class="fee-note">Fasilitas GOR</div>
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-price">Rp 10.000</div>
+                  <div class="fee-unit">/ sesi</div>
+                </div>
+              </div>
+
+              <div class="fee-row">
+                <div class="fee-left">
+                  <div class="fee-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M16 3l5 3-2 4.5-2.5-1V21h-9V9.5L5 10.5 3 6l5-3c.8 1.5 2.3 2.5 4 2.5s3.2-1 4-2.5z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="fee-name">Jersey Latihan/Tanding</div>
+                    <div class="fee-note">1 Set Official Gardior + Nama</div>
+                  </div>
+                </div>
+                <div class="fee-right">
+                  <div class="fee-price">Rp 150.000</div>
+                  <div class="fee-unit">/ jersey</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">
+        <strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.
+      </p>
+      <p class="footer-copy">&copy; 2026 Gardior FA. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Formulir Pendaftaran Siswa Modal -->
+  <div class="modal-backdrop hidden" id="studentFormModal" role="dialog" aria-modal="true"
+    aria-labelledby="studentModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="studentModalClose" aria-label="Tutup">&times;</button>
+      <div class="modal-header">
+        <h3 class="modal-title" id="studentModalTitle">Formulir Pendaftaran Siswa</h3>
+        <p class="modal-subtitle">Lengkapi data diri calon siswa untuk verifikasi tim admin.</p>
+      </div>
+
+      <form id="studentForm" class="modal-form">
+        <div class="form-group">
+          <label for="siswaNama">Nama Lengkap Calon Siswa</label>
+          <input type="text" id="siswaNama" placeholder="Contoh: Muhammad Rizky" required />
+        </div>
+        <div class="form-group">
+          <label for="siswaUsia">Kelompok Usia</label>
+          <select id="siswaUsia">
+            <option value="U-9">U-9 (Sabtu, 12.30 - 14.00 WIB)</option>
+            <option value="U-11">U-11 (Sabtu, 14.00 - 16.00 WIB)</option>
+            <option value="U-13">U-13 (Sabtu, 16.00 - 18.00 WIB)</option>
+            <option value="U-16">U-16 (Rabu, 19.00 - 21.00 WIB)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="siswaWali">Nama Orang Tua / Wali</label>
+          <input type="text" id="siswaWali" placeholder="Nama lengkap wali" required />
+        </div>
+        <div class="form-group">
+          <label for="siswaWa">Nomor WhatsApp Aktif</label>
+          <input type="tel" id="siswaWa" placeholder="0812xxxxxxxx" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Kirim Formulir Pendaftaran</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil — Gardior FA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/styles.css" />
+</head>
+
+<body class="page-profil">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="sp-navbar">
+    <div class="sp-navbar-inner">
+      <a href="dashboard.html" class="sp-logo-link">
+        <img src="assets/logo-gardior.png" alt="Gardior FA Logo" class="sp-logo-img" />
+        <div class="sp-logo-text">
+          <span class="sp-logo-brand">GARDIOR FA</span>
+          <span class="sp-logo-sub">AKADEMI FUTSAL</span>
+        </div>
+      </a>
+      <div class="sp-nav-icons">
+        <!-- Bell / Notifikasi -->
+        <button class="sp-icon-btn" id="pNotifBtn" title="Notifikasi" aria-label="Notifikasi"
+          onclick="window.location.href='notifikasi.html'">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </button>
+        <!-- Document / Formulir -->
+        <button class="sp-icon-btn" id="pFormBtn" title="Formulir" aria-label="Formulir"
+          onclick="window.location.href='formulir.html'">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="profil-main">
+
+    <!-- ── PROFILE HEADER CARD ── -->
+    <div class="profil-header-card">
+      <div class="profil-avatar" id="profilAvatar">MR</div>
+      <div class="profil-header-info">
+        <h1 class="profil-name" id="profilName">Muhammad Rafi</h1>
+        <p class="profil-meta">Kelompok U-15 · <span class="profil-meta-blue">Flank</span></p>
+      </div>
+    </div>
+
+    <!-- ── INFORMASI CALON SISWA ── -->
+    <div class="profil-section">
+      <h2 class="profil-section-title">
+        <span class="profil-dot"></span> Informasi Calon Siswa
+      </h2>
+      <div class="profil-info-grid">
+        <div class="profil-info-box">
+          <span class="profil-info-label">JENIS KELAMIN</span>
+          <span class="profil-info-val">Laki-laki</span>
+        </div>
+        <div class="profil-info-box">
+          <span class="profil-info-label">TEMPAT, TANGGAL LAHIR</span>
+          <span class="profil-info-val">Jakarta, 12 April 2009 (15 Tahun)</span>
+        </div>
+        <div class="profil-info-box">
+          <span class="profil-info-label">ASAL SEKOLAH</span>
+          <span class="profil-info-val">SMPN 5 Jakarta</span>
+        </div>
+        <div class="profil-info-box">
+          <span class="profil-info-label">POSISI BERMAIN</span>
+          <span class="profil-info-val">Flank (Sayap)</span>
+        </div>
+        <div class="profil-info-box profil-info-box-full">
+          <span class="profil-info-label">ALAMAT DOMISILI</span>
+          <span class="profil-info-val">Jl. Melati No. 14, RT 04 / RW 02, Kebayoran Baru, Jakarta Selatan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INFORMASI ORANG TUA / WALI ── -->
+    <div class="profil-section">
+      <h2 class="profil-section-title">
+        <span class="profil-dot"></span> Informasi Orang Tua / Wali
+      </h2>
+      <div class="profil-info-list">
+        <div class="profil-info-box profil-info-box-row">
+          <div>
+            <span class="profil-info-label">NAMA LENGKAP</span>
+            <span class="profil-info-val">Bambang Sudarsono, S.T.</span>
+          </div>
+          <span class="profil-tag-gray">AYAH KANDUNG</span>
+        </div>
+        <div class="profil-info-box profil-info-box-row">
+          <div>
+            <span class="profil-info-label">WHATSAPP AKTIF</span>
+            <span class="profil-info-val">+62 812-3456-7890</span>
+          </div>
+          <span class="profil-tag-green">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+            Terverifikasi
+          </span>
+        </div>
+        <div class="profil-info-box">
+          <span class="profil-info-label">EMAIL KONTAK</span>
+          <span class="profil-info-val">bambang.sudarsono@gmail.com</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BERKAS & DOKUMEN ── -->
+    <div class="profil-section">
+      <h2 class="profil-section-title">
+        <span class="profil-dot"></span> Berkas &amp; Dokumen Pendaftaran
+      </h2>
+      <div class="profil-file-list">
+        <!-- Pas Foto -->
+        <div class="profil-file-item">
+          <div class="profil-file-icon profil-file-icon-img">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+          </div>
+          <div class="profil-file-body">
+            <p class="profil-file-name">Pas Foto Calon Siswa</p>
+            <p class="profil-file-sub">pasfoto_rafi_2026.jpg</p>
+          </div>
+          <div class="profil-file-actions">
+            <span class="profil-tag-green">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              Tervalidasi
+            </span>
+            <button class="profil-eye-btn" title="Lihat berkas" aria-label="Lihat berkas">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- KIA -->
+        <div class="profil-file-item">
+          <div class="profil-file-icon profil-file-icon-doc">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+          </div>
+          <div class="profil-file-body">
+            <p class="profil-file-name">KIA (Kartu Identitas Anak)</p>
+            <p class="profil-file-sub">kia_rafi_scan.pdf</p>
+          </div>
+          <div class="profil-file-actions">
+            <span class="profil-tag-green">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              Tervalidasi
+            </span>
+            <button class="profil-eye-btn" title="Lihat berkas" aria-label="Lihat berkas">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── QUICK LINKS ── -->
+    <div class="profil-links-card">
+
+      <a href="status-pendaftaran.html" class="profil-link-row">
+        <div class="profil-link-icon-wrap profil-link-icon-blue">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+        </div>
+        <span class="profil-link-label">Status Pendaftaran</span>
+        <svg class="profil-link-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </a>
+
+      <div class="profil-link-divider"></div>
+
+      <a href="notifikasi.html" class="profil-link-row">
+        <div class="profil-link-icon-wrap profil-link-icon-blue">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+        </div>
+        <span class="profil-link-label">Notifikasi</span>
+        <svg class="profil-link-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </a>
+
+      <div class="profil-link-divider"></div>
+
+      <a href="edit-akun.html" class="profil-link-row">
+        <div class="profil-link-icon-wrap profil-link-icon-blue">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </div>
+        <span class="profil-link-label">Edit Akun</span>
+        <svg class="profil-link-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </a>
+
+    </div><!-- /.profil-links-card -->
+
+    <!-- ── KELUAR AKUN ── -->
+    <button class="profil-logout-btn" id="profilLogoutBtn">Keluar Akun</button>
+
+  </main><!-- /.profil-main -->
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand"><strong>GARDIOR FA</strong> — Akademi Futsal Tangerang &amp; Sekitarnya.</span>
+      <span class="footer-copy">© 2026 Gardior FA. All Rights Reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toastMsg" class="toast-msg hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
