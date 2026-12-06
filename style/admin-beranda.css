@@ -1,0 +1,81 @@
+/* ==========================================================================
+ * GARDIOR FA — BERANDA ADMIN INLINE EDIT (admin-beranda.html)
+ * ========================================================================== */
+
+.admin-edit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-edit-pill:hover {
+  transform: translateY(-1px);
+}
+
+.admin-edit-pill--hero {
+  background-color: #ffffff;
+  color: #1e293b;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+
+.admin-edit-pill--hero:hover {
+  background-color: #f8fafc;
+}
+
+.admin-edit-pill--light {
+  background-color: #edf2f9;
+  border-color: #e2e8f0;
+  color: #334155;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.admin-edit-pill--light:hover {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.section-header--editable {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-info-fee-grid {
+  margin-top: 48px;
+}
+
+.admin-edit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-edit-fields textarea {
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-soft);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 82px;
+  outline: none;
+}
+
+.admin-edit-fields textarea:focus {
+  border-color: var(--brand-blue);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(14, 90, 242, 0.12);
+}

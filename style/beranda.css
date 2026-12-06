@@ -1,0 +1,460 @@
+/* ==========================================================================
+ * GARDIOR FA — BERANDA (index.html, dashboard.html, admin-beranda.html)
+ * ========================================================================== */
+
+.main-content {
+  flex: 1;
+  padding: 28px 0 64px;
+}
+
+/* Hero Card */
+.hero-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  min-height: 610px;
+  display: flex;
+  align-items: flex-end;
+  padding: 56px 52px;
+  background-color: #091d4b;
+  box-shadow: 0 20px 44px rgba(10, 31, 78, 0.14);
+}
+
+.hero-card--member {
+  min-height: 580px;
+  padding: 56px 52px;
+}
+
+.hero-card--member .hero-cta-wrap {
+  margin-bottom: 0;
+}
+
+.hero-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(6, 20, 56, 0.92) 0%, rgba(6, 20, 56, 0.72) 48%, rgba(6, 20, 56, 0.22) 100%),
+    linear-gradient(180deg, rgba(6, 20, 56, 0.14) 0%, rgba(6, 20, 56, 0.88) 100%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+  color: #ffffff;
+}
+
+.hero-title {
+  font-size: clamp(34px, 4.4vw, 56px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin-bottom: 18px;
+}
+
+.hero-description {
+  font-size: 16px;
+  line-height: 1.65;
+  color: rgba(241, 245, 249, 0.92);
+  margin-bottom: 28px;
+  max-width: 560px;
+}
+
+.hero-cta-wrap {
+  margin-bottom: 34px;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 220px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: rgba(15, 34, 77, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.stat-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.18);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  color: #60a5fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+/* Section Headers */
+.section-block {
+  margin-top: 56px;
+}
+
+.section-header {
+  margin-bottom: 22px;
+}
+
+.section-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.section-subtitle {
+  font-size: 14.5px;
+  color: var(--text-secondary);
+}
+
+/* Alur Pendaftaran */
+.steps-wrapper {
+  position: relative;
+}
+
+.steps-connector {
+  position: absolute;
+  top: 66px;
+  left: 60px;
+  right: 60px;
+  height: 2px;
+  background-color: var(--brand-blue-line);
+  z-index: 0;
+}
+
+.steps-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+}
+
+.step-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 24px 20px 26px;
+  box-shadow: var(--shadow-step);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+}
+
+.step-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background-color: var(--brand-blue);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  box-shadow: 0 6px 14px rgba(14, 90, 242, 0.24);
+}
+
+.step-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  line-height: 1.35;
+}
+
+.step-desc {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Two-Column Info & Fees */
+.info-fee-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.grid-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Schedule List */
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--bg-soft);
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+}
+
+.age-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background-color: var(--brand-blue);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.schedule-time {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+/* Mini Cards Row */
+.mini-cards-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+  flex: 1;
+}
+
+.mini-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-card .icon-box {
+  margin-bottom: 16px;
+}
+
+.mini-card-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.mini-card-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* Fee List */
+.card-fees {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.fee-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.fee-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  background-color: var(--bg-soft);
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+}
+
+.fee-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fee-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background-color: var(--brand-blue-soft);
+  color: var(--brand-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fee-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.fee-note {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.fee-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.fee-price {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.fee-unit {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Bottom CTA Banner */
+.cta-banner {
+  margin-top: 56px;
+  border-radius: var(--radius-xl);
+  padding: 58px 32px;
+  text-align: center;
+  color: #ffffff;
+  background: linear-gradient(180deg, #0a2972 0%, #071a44 100%);
+  box-shadow: 0 18px 40px rgba(7, 26, 68, 0.16);
+}
+
+.cta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #e2e8f0;
+  margin-bottom: 22px;
+}
+
+.cta-badge-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.cta-title {
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin-bottom: 28px;
+}
+
+/* Responsive Beranda */
+@media (max-width: 1024px) {
+  .steps-connector {
+    display: none;
+  }
+
+  .steps-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .info-fee-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-card {
+    min-height: 500px;
+    padding: 36px 24px;
+  }
+
+  .steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mini-cards-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .steps-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-pill {
+    width: 100%;
+  }
+
+  .fee-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fee-right {
+    text-align: left;
+    padding-left: 54px;
+  }
+}

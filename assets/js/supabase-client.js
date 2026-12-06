@@ -3,15 +3,20 @@
  * Menggunakan @supabase/supabase-js v2 via CDN esm.sh (Vanilla ES Modules).
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-// Ganti nilai fallback di bawah dengan Project URL dan Anon Key Supabase Anda,
-// atau injeksikan melalui window.GARDIOR_CONFIG sebelum memuat modul ini.
-const DEFAULT_SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-const DEFAULT_SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+import { SUPABASE_CONFIG } from "./supabase-config.js";
 
 const runtimeConfig = typeof window !== "undefined" ? window.GARDIOR_CONFIG || {} : {};
-export const SUPABASE_URL = runtimeConfig.SUPABASE_URL || DEFAULT_SUPABASE_URL;
-export const SUPABASE_ANON_KEY = runtimeConfig.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
+export const SUPABASE_URL = runtimeConfig.SUPABASE_URL || SUPABASE_CONFIG.SUPABASE_URL;
+export const SUPABASE_ANON_KEY = runtimeConfig.SUPABASE_ANON_KEY || SUPABASE_CONFIG.SUPABASE_ANON_KEY;
+
+export function isSupabaseConfigured() {
+  return (
+    Boolean(SUPABASE_URL) &&
+    Boolean(SUPABASE_ANON_KEY) &&
+    !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+    !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")
+  );
+}
 
 export const STORAGE_BUCKET = "berkas-pendaftaran";
 export const MAX_FILE_SIZE_BYTES = 2097152; // 2 MB
@@ -134,8 +139,8 @@ export async function requireAuth(loginPath = "login.html") {
  * Redirect ke login jika belum masuk, atau ke beranda jika role !== 'admin'.
  */
 export async function requireAdmin({
-  loginPath = "../login.html",
-  homePath = "../index.html",
+  loginPath = "login.html",
+  homePath = "index.html",
 } = {}) {
   const session = await getSession();
   if (!session) {

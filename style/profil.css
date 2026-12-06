@@ -1,0 +1,203 @@
+/* ==========================================================================
+ * GARDIOR FA — PROFIL CALON ANGGOTA (profil.html)
+ * ========================================================================== */
+
+.page-profil {
+  background-color: var(--page-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.profil-main {
+  flex: 1;
+  max-width: 620px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 32px 24px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profil-header-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profil-section {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  padding: 22px 22px 18px;
+}
+
+/* File List */
+.profil-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profil-file-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background-color: #ffffff;
+}
+
+.profil-file-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profil-file-icon-img {
+  background-color: #eff6ff;
+  color: #3b82f6;
+}
+
+.profil-file-icon-doc {
+  background-color: #fff7ed;
+  color: #f97316;
+}
+
+.profil-file-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.profil-file-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.profil-file-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.profil-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.profil-eye-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.15s;
+}
+
+.profil-eye-btn:hover {
+  color: var(--brand-blue);
+}
+
+/* Quick Links Card */
+.profil-links-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+}
+
+.profil-link-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 20px;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: background 0.15s;
+}
+
+.profil-link-row:hover {
+  background-color: #f8faff;
+}
+
+.profil-link-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.profil-link-icon-blue {
+  background-color: #eff6ff;
+  color: var(--brand-blue);
+}
+
+.profil-link-label {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.profil-link-chevron {
+  color: #cbd5e1;
+}
+
+.profil-link-divider {
+  height: 1px;
+  background-color: var(--border-soft);
+  margin: 0 20px;
+}
+
+/* Keluar Akun */
+.profil-logout-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  background-color: #fff1f2;
+  border: 1.5px solid #fecaca;
+  color: #dc2626;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.profil-logout-btn:hover {
+  background-color: #ffe4e6;
+  border-color: #fca5a5;
+}
+
+/* Responsive Profil */
+@media (max-width: 520px) {
+  .profil-main {
+    padding: 24px 16px 48px;
+  }
+
+  .profil-file-actions {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+}

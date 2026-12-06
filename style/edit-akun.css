@@ -1,0 +1,79 @@
+/* ==========================================================================
+ * GARDIOR FA — EDIT AKUN (edit-akun.html)
+ * ========================================================================== */
+
+.page-edit-akun {
+  background-color: var(--page-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ea-main {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 24px 60px;
+}
+
+.ea-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.05);
+  padding: 32px 32px 28px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.ea-card .input-with-icon input {
+  background-color: #ffffff;
+  border-color: var(--border-subtle);
+}
+
+.ea-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.ea-btn-batal {
+  background-color: #f1f5f9;
+  border-color: transparent;
+  color: #334155;
+  padding: 12px 22px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.ea-btn-batal:hover {
+  background-color: #e2e8f0;
+}
+
+.ea-btn-simpan {
+  padding: 12px 26px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+/* Responsive Edit Akun */
+@media (max-width: 520px) {
+  .ea-card {
+    padding: 24px 18px 20px;
+  }
+
+  .ea-form-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .ea-btn-batal,
+  .ea-btn-simpan {
+    text-align: center;
+  }
+}

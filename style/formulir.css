@@ -1,0 +1,551 @@
+/* ==========================================================================
+ * GARDIOR FA — FORMULIR PENDAFTARAN 3 LANGKAH
+ * (formulir.html, formulir-ortu.html, formulir-berkas.html)
+ * ========================================================================== */
+
+.page-form {
+  background-color: var(--bg-page);
+}
+
+.form-main {
+  flex: 1;
+  padding: 40px 20px 64px;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 740px;
+  margin: 0 auto;
+}
+
+.form-page-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.form-page-title {
+  font-size: clamp(28px, 3.6vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.form-page-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+
+.form-title-accent {
+  width: 48px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: #f3ce28;
+  margin: 0 auto;
+}
+
+.form-title-accent--blue {
+  background-color: var(--brand-blue);
+}
+
+/* Stepper Card */
+.stepper-card {
+  max-width: 590px;
+  margin: 0 auto 24px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 18px 34px;
+  box-shadow: var(--shadow-step);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.stepper-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.stepper-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #f1f5f9;
+  border: 1px solid var(--border-subtle);
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.stepper-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+  transition: color 0.2s ease;
+}
+
+.stepper-item.is-active .stepper-circle,
+.stepper-item.is-done .stepper-circle {
+  background-color: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(14, 90, 242, 0.28);
+}
+
+.stepper-item.is-active .stepper-label,
+.stepper-item.is-done .stepper-label {
+  color: var(--brand-blue);
+}
+
+.stepper-line {
+  flex: 1;
+  height: 1.5px;
+  background-color: var(--border-subtle);
+  transition: background-color 0.2s ease;
+}
+
+.stepper-line.is-done {
+  background-color: var(--brand-blue);
+}
+
+/* Form Card */
+.reg-form-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 32px 34px 28px;
+  box-shadow: var(--shadow-card);
+}
+
+.reg-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.dot-blue {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--brand-blue);
+  flex-shrink: 0;
+}
+
+.reg-section-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.reg-fields-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.reg-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.reg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.reg-field label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.label-icon {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.reg-input {
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: 1px solid #e4eaf5;
+  background-color: #f1f5ff;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reg-input::placeholder {
+  color: #475569;
+  opacity: 0.78;
+}
+
+.reg-input:focus {
+  border-color: var(--brand-blue);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(14, 90, 242, 0.12);
+}
+
+.reg-textarea {
+  resize: vertical;
+  min-height: 88px;
+  line-height: 1.5;
+}
+
+.select-wrap {
+  position: relative;
+}
+
+.select-wrap select.reg-input:invalid {
+  color: #64748b;
+}
+
+.select-wrap select.reg-input option {
+  color: var(--text-primary);
+}
+
+.select-wrap select.reg-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* Upload Preview & Dropzone (Step 3 / formulir-berkas.html) */
+.field-helper {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: -3px;
+  margin-bottom: 4px;
+}
+
+.uploaded-file-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background-color: #f3f7ff;
+  border: 1px solid #dce7fa;
+}
+
+.uploaded-file-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.uploaded-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #dbe4f3;
+  flex-shrink: 0;
+}
+
+.uploaded-doc-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background-color: #e6f0ff;
+  color: var(--brand-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.uploaded-meta {
+  min-width: 0;
+}
+
+.uploaded-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.uploaded-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.meta-dot {
+  color: #cbd5e1;
+}
+
+.status-valid {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.btn-file-action {
+  padding: 8px 16px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  border: 1px solid #dce5f2;
+  color: var(--brand-blue);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-file-action:hover {
+  background-color: #f8fafc;
+  border-color: var(--brand-blue);
+}
+
+.dropzone-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 20px;
+  border-radius: 14px;
+  border: 1.5px dashed #cbd5e1;
+  background-color: #f8fafe;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dropzone-box.is-dragover {
+  border-color: var(--brand-blue);
+  background-color: #eef4ff;
+}
+
+.dropzone-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background-color: #e6f0ff;
+  color: var(--brand-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.dropzone-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.dropzone-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.upload-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  padding: 22px 16px;
+  border-radius: 12px;
+  border: 1.5px dashed #cbd5e1;
+  background-color: #f1f5ff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.upload-box:hover {
+  border-color: var(--brand-blue);
+  background-color: #e9f0ff;
+}
+
+.upload-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-blue);
+}
+
+.upload-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.reg-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.reg-checkbox input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-blue);
+  flex-shrink: 0;
+}
+
+#regStepError {
+  margin-top: 16px;
+}
+
+/* Form Card Footer */
+.reg-card-footer {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.reg-progress-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reg-step-text {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--brand-blue);
+}
+
+.reg-sep {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.reg-prog-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.reg-prog-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background-color: #e2ecff;
+  color: var(--brand-blue);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.reg-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.privacy-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  background-color: #eef4ff;
+  border: 1px solid #dbe7fe;
+  margin-top: 4px;
+}
+
+.privacy-icon {
+  color: var(--brand-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.privacy-notice p {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.btn-next-step {
+  padding: 12px 22px;
+  font-size: 13.5px;
+  border-radius: 10px;
+}
+
+/* Responsive Formulir */
+@media (max-width: 640px) {
+  .stepper-card {
+    padding: 14px 16px;
+  }
+
+  .reg-form-card {
+    padding: 24px 20px;
+  }
+
+  .reg-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .reg-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reg-footer-actions {
+    justify-content: flex-end;
+  }
+}

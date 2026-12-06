@@ -1,12 +1,17 @@
 /**
- * Gardior FA — Backend Service: Autentikasi (Masuk, Daftar, Lupa Sandi, Keluar)
+ * Gardior FA — Backend Service & Page Binder: Autentikasi (Masuk, Daftar, Lupa Sandi, Keluar)
  */
-import { supabase, normalizeWhatsapp } from "./supabase-client.js";
+import {
+  supabase,
+  isSupabaseConfigured,
+  normalizeWhatsapp,
+  getSession,
+  getCurrentProfile,
+} from "./supabase-client.js";
+import { showToast, bindPasswordToggle, getFriendlyErrorMessage } from "./ui.js";
 
 /**
  * Daftar akun calon anggota baru.
- * Trigger auth.users -> public.profiles otomatis membuat entri profil
- * dengan role default 'calon_anggota'.
  */
 export async function registerAccount({ namaLengkap, email, noWhatsapp, password }) {
   const cleanName = String(namaLengkap || "").trim();
@@ -37,7 +42,6 @@ export async function registerAccount({ namaLengkap, email, noWhatsapp, password
 
 /**
  * Masuk menggunakan Email ATAU Nomor WhatsApp + Kata Sandi.
- * Resolusi nomor WhatsApp ke email dilakukan melalui RPC resolve_login_email.
  */
 export async function loginWithIdentifier({ identifier, password }) {
   const rawIdentifier = String(identifier || "").trim();
@@ -94,7 +98,7 @@ export async function sendPasswordReset(email, redirectTo) {
 }
 
 /**
- * Perbarui kata sandi pengguna yang sedang login (atau setelah klik link reset).
+ * Perbarui kata sandi pengguna yang sedang login.
  */
 export async function updatePassword(newPassword) {
   if (!newPassword || newPassword.length < 8) {
@@ -115,3 +119,204 @@ export async function logoutAccount(redirectPath = "index.html") {
     window.location.replace(redirectPath);
   }
 }
+
+function showInlineError(form, existingEl, msg) {
+  let errEl = existingEl;
+  if (!errEl) {
+    errEl = document.createElement("p");
+    errEl.className = "auth-error";
+    errEl.setAttribute("role", "alert");
+    form.insertBefore(errEl, form.querySelector('[type="submit"]'));
+  }
+  errEl.textContent = msg;
+  errEl.classList.remove("hidden");
+  return errEl;
+}
+
+async function redirectIfAlreadyLoggedIn() {
+  if (!isSupabaseConfigured()) return;
+  try {
+    const session = await getSession();
+    if (!session) return;
+    const profile = await getCurrentProfile();
+    if (profile?.role === "admin") {
+      window.location.replace("admin-dashboard.html");
+    } else {
+      window.location.replace("dashboard.html");
+    }
+  } catch (_) {}
+}
+
+function initAuthPages() {
+  const loginPageForm = document.getElementById("loginPageForm");
+  const registerPageForm = document.getElementById("registerPageForm");
+
+  if (!loginPageForm && !registerPageForm) return;
+
+  redirectIfAlreadyLoggedIn();
+
+  if (loginPageForm) {
+    const authIdentifier = document.getElementById("authIdentifier");
+    const authPassword = document.getElementById("authPassword");
+    const togglePassword = document.getElementById("togglePassword");
+    const eyeIcon = document.getElementById("eyeIcon");
+    const submitBtn = document.getElementById("authSubmitBtn");
+    let loginErrorEl = document.getElementById("loginErrorMsg");
+
+    bindPasswordToggle(togglePassword, authPassword, eyeIcon);
+
+    // Tambahkan link & modal Lupa Sandi secara dinamis jika belum ada di HTML
+    if (!document.getElementById("forgotPasswordTrigger")) {
+      const forgotWrap = document.createElement("div");
+      forgotWrap.style.textAlign = "right";
+      forgotWrap.style.marginTop = "-6px";
+      forgotWrap.innerHTML = `<button type="button" class="link-btn" id="forgotPasswordTrigger" style="font-size:12.5px;">Lupa kata sandi?</button>`;
+      loginPageForm.insertBefore(forgotWrap, submitBtn);
+
+      const resetModal = document.createElement("div");
+      resetModal.id = "forgotPasswordModal";
+      resetModal.className = "modal-backdrop hidden";
+      resetModal.innerHTML = `
+        <div class="modal-card">
+          <button type="button" class="modal-close" id="forgotModalClose" aria-label="Tutup">&times;</button>
+          <div class="modal-header">
+            <h2 class="modal-title">Reset Kata Sandi</h2>
+            <p class="modal-subtitle">Masukkan email terdaftar untuk menerima tautan pengaturan ulang kata sandi.</p>
+          </div>
+          <form id="forgotPasswordForm" class="modal-form">
+            <div class="form-group">
+              <label for="forgotEmailInput">Email Aktif</label>
+              <input type="email" id="forgotEmailInput" placeholder="nama@email.com" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Kirim Tautan Reset</button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(resetModal);
+
+      document.getElementById("forgotPasswordTrigger").addEventListener("click", () => {
+        resetModal.classList.remove("hidden");
+      });
+      document.getElementById("forgotModalClose").addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+      });
+      resetModal.addEventListener("click", (e) => {
+        if (e.target === resetModal) resetModal.classList.add("hidden");
+      });
+      document.getElementById("forgotPasswordForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const emailVal = document.getElementById("forgotEmailInput").value.trim();
+        try {
+          await sendPasswordReset(emailVal, `${window.location.origin}/html/edit-akun.html`);
+          resetModal.classList.add("hidden");
+          showToast("Tautan reset kata sandi telah dikirim ke email Anda.");
+        } catch (err) {
+          showToast(getFriendlyErrorMessage(err));
+        }
+      });
+    }
+
+    loginPageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (loginErrorEl) loginErrorEl.classList.add("hidden");
+
+      if (!isSupabaseConfigured()) {
+        loginErrorEl = showInlineError(
+          loginPageForm,
+          loginErrorEl,
+          "Konfigurasi Supabase belum diisi di assets/js/supabase-config.js."
+        );
+        return;
+      }
+
+      const defaultText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memproses...";
+
+      try {
+        const { profile } = await loginWithIdentifier({
+          identifier: authIdentifier.value,
+          password: authPassword.value,
+        });
+
+        showToast("Berhasil masuk! Mengalihkan...");
+        window.location.replace(
+          profile?.role === "admin" ? "admin-dashboard.html" : "dashboard.html"
+        );
+      } catch (err) {
+        loginErrorEl = showInlineError(loginPageForm, loginErrorEl, getFriendlyErrorMessage(err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = defaultText;
+      }
+    });
+  }
+
+  if (registerPageForm) {
+    const regNama = document.getElementById("regNama");
+    const regEmail = document.getElementById("regEmail");
+    const regWhatsapp = document.getElementById("regWhatsapp");
+    const regPassword = document.getElementById("regPassword");
+    const regConfirmPassword = document.getElementById("regConfirmPassword");
+    const regErrorMsg = document.getElementById("regErrorMsg");
+    const submitBtn = registerPageForm.querySelector('[type="submit"]');
+
+    document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+      const targetInput = document.getElementById(btn.dataset.togglePassword);
+      const svgEl = btn.querySelector("svg");
+      bindPasswordToggle(btn, targetInput, svgEl);
+    });
+
+    registerPageForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      regErrorMsg.classList.add("hidden");
+
+      if (!isSupabaseConfigured()) {
+        regErrorMsg.textContent = "Konfigurasi Supabase belum diisi di assets/js/supabase-config.js.";
+        regErrorMsg.classList.remove("hidden");
+        return;
+      }
+
+      if (regPassword.value.length < 8) {
+        regErrorMsg.textContent = "Kata sandi minimal harus 8 karakter.";
+        regErrorMsg.classList.remove("hidden");
+        return;
+      }
+
+      if (regPassword.value !== regConfirmPassword.value) {
+        regErrorMsg.textContent = "Konfirmasi kata sandi tidak cocok.";
+        regErrorMsg.classList.remove("hidden");
+        return;
+      }
+
+      const defaultText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Mendaftarkan akun...";
+
+      try {
+        const res = await registerAccount({
+          namaLengkap: regNama.value,
+          email: regEmail.value,
+          noWhatsapp: regWhatsapp.value,
+          password: regPassword.value,
+        });
+
+        if (res.session) {
+          showToast("Akun berhasil dibuat! Mengalihkan ke beranda anggota...");
+          window.location.replace("dashboard.html");
+        } else {
+          showToast("Akun dibuat! Cek email untuk konfirmasi lalu silakan masuk.");
+          setTimeout(() => window.location.replace("login.html"), 1600);
+        }
+      } catch (err) {
+        regErrorMsg.textContent = getFriendlyErrorMessage(err);
+        regErrorMsg.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = defaultText;
+      }
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initAuthPages);

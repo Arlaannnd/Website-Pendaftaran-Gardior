@@ -1,0 +1,460 @@
+/* ==========================================================================
+ * GARDIOR FA — DASBOR ADMIN (admin-dashboard.html & shared tab/list untuk
+ * admin-kelola-anggota.html)
+ * ========================================================================== */
+
+.page-admin-dash {
+  background-color: var(--bg-page);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ad-main {
+  flex: 1;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Segmented Tabs */
+.ad-tabs-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.ad-tabs {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background-color: #e8effc;
+  border: 1px solid #dbe6fa;
+}
+
+.ad-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 148px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+
+.ad-tab:hover:not(.is-active) {
+  color: var(--text-primary);
+}
+
+.ad-tab.is-active {
+  background-color: var(--brand-blue);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(14, 90, 242, 0.24);
+}
+
+.ad-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background-color: #dbe6fa;
+  color: #475569;
+}
+
+.ad-tab.is-active .ad-tab-count {
+  background-color: #ffffff;
+  color: var(--brand-blue);
+}
+
+/* Status Registrasi Card */
+.ad-summary-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 22px 24px 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.ad-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ad-summary-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ad-summary-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background-color: #eff6ff;
+  color: var(--brand-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ad-summary-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--text-primary);
+}
+
+.ad-summary-total {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: var(--brand-blue);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ad-progress-bars {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ad-pbar {
+  height: 5px;
+  border-radius: 999px;
+}
+
+.ad-pbar-amber { background-color: #f59e0b; }
+.ad-pbar-cyan  { background-color: #06b6d4; }
+.ad-pbar-blue  { background-color: #0e5af2; }
+.ad-pbar-green { background-color: #10b981; }
+.ad-pbar-red   { background-color: #ef4444; }
+
+.ad-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.ad-stat-box {
+  border-radius: 12px;
+  border: 1px solid transparent;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 86px;
+}
+
+.ad-stat-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ad-stat-value {
+  margin-top: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.ad-stat-value strong {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ad-stat-value span {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ad-stat-amber { background-color: #fffbeb; border-color: #fde68a; color: #b45309; }
+.ad-stat-cyan  { background-color: #ecfeff; border-color: #a5f3fc; color: #0891b2; }
+.ad-stat-blue  { background-color: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.ad-stat-green { background-color: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.ad-stat-red   { background-color: #fff1f2; border-color: #fecdd3; color: #be123c; }
+
+/* Search Box */
+.ad-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ad-search-icon {
+  position: absolute;
+  left: 16px;
+  color: #94a3b8;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.ad-search-input {
+  width: 100%;
+  padding: 13px 16px 13px 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background-color: #ffffff;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ad-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.ad-search-input:focus {
+  border-color: var(--brand-blue);
+  box-shadow: 0 0 0 3px rgba(14, 90, 242, 0.1);
+}
+
+/* Filter Pills */
+.ad-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ad-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background-color: #ffffff;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ad-filter-pill:hover:not(.is-active) {
+  border-color: #cbd5e1;
+  background-color: #f8fafc;
+}
+
+.ad-filter-pill.is-active {
+  background-color: #0b1630;
+  border-color: #0b1630;
+  color: #ffffff;
+}
+
+.ad-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.ad-dot-amber { background-color: #f59e0b; }
+.ad-dot-cyan  { background-color: #06b6d4; }
+.ad-dot-blue  { background-color: #0e5af2; }
+.ad-dot-green { background-color: #10b981; }
+.ad-dot-red   { background-color: #ef4444; }
+
+/* Applicant Cards */
+.ad-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ad-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-step);
+}
+
+.ad-card-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.ad-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ad-avatar-amber { background-color: #fef3c7; color: #b45309; }
+.ad-avatar-cyan  { background-color: #cffafe; color: #0891b2; }
+.ad-avatar-blue  { background-color: #dbeafe; color: #1d4ed8; }
+.ad-avatar-green { background-color: #d1fae5; color: #047857; }
+.ad-avatar-red   { background-color: #ffe4e6; color: #e11d48; }
+
+.ad-info {
+  min-width: 0;
+}
+
+.ad-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.ad-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.ad-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.ad-badge-amber { background-color: #fffbeb; border-color: #fde68a; color: #b45309; }
+.ad-badge-cyan  { background-color: #ecfeff; border-color: #a5f3fc; color: #0891b2; }
+.ad-badge-blue  { background-color: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.ad-badge-green { background-color: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.ad-badge-red   { background-color: #fff1f2; border-color: #fecdd3; color: #e11d48; }
+
+.ad-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.ad-meta em {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.ad-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.ad-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.ad-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ad-btn-soft {
+  background-color: #eff6ff;
+  color: var(--brand-blue);
+}
+
+.ad-btn-soft:hover {
+  background-color: #dbeafe;
+}
+
+.ad-btn-soft--wide {
+  min-width: 148px;
+}
+
+.ad-btn-wa {
+  background-color: #059669;
+  color: #ffffff;
+}
+
+.ad-btn-wa:hover {
+  background-color: #047857;
+}
+
+.ad-btn-primary {
+  background-color: var(--brand-blue);
+  color: #ffffff;
+}
+
+.ad-btn-primary:hover {
+  background-color: var(--brand-blue-hover);
+}
+
+.ad-empty {
+  background-color: #ffffff;
+  border: 1px dashed var(--border-subtle);
+  border-radius: 16px;
+  padding: 36px 20px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+/* Responsive Dasbor Admin */
+@media (max-width: 720px) {
+  .ad-stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ad-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ad-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .ad-btn-soft--wide {
+    min-width: 0;
+    width: 100%;
+  }
+}

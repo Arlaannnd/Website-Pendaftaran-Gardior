@@ -1,11 +1,23 @@
 /**
- * Gardior FA — Backend Service: Dasbor Admin, Verifikasi, Pembayaran, Anggota, & Ekspor Excel/PDF
+ * Gardior FA — Backend Service & Page Binder: Dasbor Admin, Verifikasi, Pembayaran, Anggota, & Ekspor Excel/PDF
  */
 import {
   supabase,
+  isSupabaseConfigured,
   getSignedBerkasUrl,
   buildWhatsAppUrl,
+  requireAdmin,
+  STATUS_META,
 } from "./supabase-client.js";
+import {
+  showToast,
+  escapeHtml,
+  getInitials,
+  formatDateIndo,
+  calculateAgeYears,
+  formatFileSize,
+  getFriendlyErrorMessage,
+} from "./ui.js";
 
 /**
  * Ambil statistik dasbor admin (jumlah per status & per kelompok usia anggota).
@@ -60,8 +72,7 @@ export async function listPendaftar({ status = "ALL", search = "" } = {}) {
 }
 
 /**
- * Ambil detail lengkap 1 pendaftar beserta berkas (dengan Signed URL 1 jam),
- * riwayat status, catatan_internal, pembayaran, dan data anggota.
+ * Ambil detail lengkap 1 pendaftar beserta berkas (Signed URL 1 jam), riwayat status, pembayaran, dan anggota.
  */
 export async function getDetailPendaftar(pendaftaranId) {
   if (!pendaftaranId) throw new Error("ID pendaftaran wajib disediakan.");
@@ -69,11 +80,7 @@ export async function getDetailPendaftar(pendaftaranId) {
   const [regRes, berkasRes, historyRes] = await Promise.all([
     supabase
       .from("pendaftaran")
-      .select(`
-        *,
-        pembayaran (*),
-        anggota (*)
-      `)
+      .select(`*, pembayaran (*), anggota (*)`)
       .eq("id", pendaftaranId)
       .single(),
     supabase
@@ -94,7 +101,7 @@ export async function getDetailPendaftar(pendaftaranId) {
   const berkas = await Promise.all(
     (berkasRes.data || []).map(async (item) => ({
       ...item,
-      signedUrl: await getSignedBerkasUrl(item.storage_path),
+      signedUrl: await getSignedBerkasUrl(item.storage_path).catch(() => null),
     }))
   );
 
@@ -103,6 +110,37 @@ export async function getDetailPendaftar(pendaftaranId) {
     berkas,
     riwayat: historyRes.data || [],
   };
+}
+
+/**
+ * Ambil detail anggota resmi beserta pendaftaran & berkas (Signed URL).
+ */
+export async function getDetailAnggota(anggotaId) {
+  if (!anggotaId) throw new Error("ID anggota wajib disediakan.");
+
+  const { data: anggota, error } = await supabase
+    .from("anggota")
+    .select(`*, pendaftaran (*)`)
+    .eq("id", anggotaId)
+    .single();
+
+  if (error) throw error;
+
+  const { data: berkasRows, error: berkasErr } = await supabase
+    .from("berkas")
+    .select("*")
+    .eq("pendaftaran_id", anggota.pendaftaran_id);
+
+  if (berkasErr) throw berkasErr;
+
+  const berkas = await Promise.all(
+    (berkasRows || []).map(async (item) => ({
+      ...item,
+      signedUrl: await getSignedBerkasUrl(item.storage_path).catch(() => null),
+    }))
+  );
+
+  return { anggota, pendaftaran: anggota.pendaftaran, berkas };
 }
 
 /**
@@ -240,9 +278,6 @@ export async function updateAnggota(anggotaId, updates) {
   return data;
 }
 
-/**
- * Normalisasi baris data anggota untuk keperluan ekspor Excel / PDF.
- */
 function mapAnggotaForExport(anggotaList) {
   return (anggotaList || []).map((item, idx) => {
     const p = item.pendaftaran || {};
@@ -304,3 +339,625 @@ export async function exportAnggotaToPDF(anggotaList, filename = "data-anggota-g
 
   doc.save(filename);
 }
+
+/* ==========================================================================
+ * PAGE BINDERS: admin-dashboard, admin-kelola-anggota, admin-lihat-berkas, admin-lihat-anggota
+ * ========================================================================== */
+
+const STATUS_UI_MAP = {
+  MENUNGGU_VERIFIKASI: { tone: "amber", label: "Menunggu Verifikasi" },
+  DISETUJUI: { tone: "cyan", label: "Disetujui" },
+  SUDAH_DIHUBUNGI: { tone: "blue", label: "Sudah Dihubungi" },
+  SELESAI: { tone: "green", label: "Selesai" },
+  DITOLAK: { tone: "red", label: "Ditolak" },
+};
+
+const FILTER_TO_DB = {
+  all: "ALL",
+  menunggu: "MENUNGGU_VERIFIKASI",
+  disetujui: "DISETUJUI",
+  dihubungi: "SUDAH_DIHUBUNGI",
+  selesai: "SELESAI",
+  ditolak: "DITOLAK",
+};
+
+function ensurePaymentModal() {
+  let modal = document.getElementById("adPayModal");
+  if (modal) return modal;
+
+  modal = document.createElement("div");
+  modal.id = "adPayModal";
+  modal.className = "modal-backdrop hidden";
+  modal.innerHTML = `
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="adPayClose" aria-label="Tutup">&times;</button>
+      <div class="modal-header">
+        <h2 class="modal-title">Konfirmasi Pembayaran</h2>
+        <p class="modal-subtitle" id="adPaySubtitle">Catat pembayaran manual untuk mengaktifkan status anggota.</p>
+      </div>
+      <form id="adPayForm" class="modal-form">
+        <div class="form-group">
+          <label for="adPayTanggal">Tanggal Bayar</label>
+          <input type="date" id="adPayTanggal" required />
+        </div>
+        <div class="form-group">
+          <label for="adPayNominal">Nominal Pembayaran (Rp)</label>
+          <input type="number" id="adPayNominal" min="1000" step="1000" value="50000" required />
+        </div>
+        <div class="form-group">
+          <label for="adPayKelompok">Kelompok Usia (opsional, otomatis dari tgl lahir jika kosong)</label>
+          <select id="adPayKelompok">
+            <option value="">Otomatis dari tanggal lahir</option>
+            <option value="U-9">U-9</option>
+            <option value="U-11">U-11</option>
+            <option value="U-13">U-13</option>
+            <option value="U-17">U-17</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="adPayCatatan">Catatan Pembayaran (opsional)</label>
+          <input type="text" id="adPayCatatan" placeholder="cth. Transfer BCA lunas pendaftaran" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="adPaySubmit">Simpan &amp; Aktifkan Anggota</button>
+      </form>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  document.getElementById("adPayClose").addEventListener("click", () => modal.classList.add("hidden"));
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.add("hidden");
+  });
+  return modal;
+}
+
+async function initAdminDashboardPage() {
+  const listEl = document.getElementById("adApplicantList");
+  if (!listEl) return;
+
+  const searchInput = document.getElementById("adSearchInput");
+  const emptyState = document.getElementById("adEmptyState");
+  const filterBtns = document.querySelectorAll(".ad-filter-pill");
+
+  let activeFilter = "all";
+  let allApplicants = [];
+
+  async function refreshDashboard() {
+    try {
+      const [stats, rows] = await Promise.all([
+        getAdminDashboardStats(),
+        listPendaftar({ status: FILTER_TO_DB[activeFilter] || "ALL", search: searchInput.value }),
+      ]);
+      allApplicants = rows;
+
+      document.getElementById("countMenunggu").textContent = stats.menunggu ?? 0;
+      document.getElementById("countDisetujui").textContent = stats.disetujui ?? 0;
+      document.getElementById("countDihubungi").textContent = stats.dihubungi ?? 0;
+      document.getElementById("countSelesai").textContent = stats.selesai ?? 0;
+      document.getElementById("countDitolak").textContent = stats.ditolak ?? 0;
+      document.getElementById("adTabPendaftarCount").textContent = stats.total_pendaftar ?? 0;
+      document.getElementById("adSummaryTotal").textContent = `${stats.total_pendaftar ?? 0} Pendaftar`;
+      document.getElementById("adTabAnggotaCount").textContent = stats.total_anggota ?? 0;
+
+      renderApplicants();
+    } catch (err) {
+      showToast(getFriendlyErrorMessage(err));
+    }
+  }
+
+  function renderActions(item) {
+    if (item.status === "MENUNGGU_VERIFIKASI" || item.status === "DITOLAK") {
+      return `<a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft ad-btn-soft--wide">Lihat</a>`;
+    }
+    if (item.status === "DISETUJUI") {
+      return `
+        <button type="button" class="ad-btn ad-btn-wa" data-action="wa" data-id="${item.id}">Hubungi WA</button>
+        <a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft">Lihat</a>
+        <button type="button" class="ad-btn ad-btn-primary" data-action="confirm-pay" data-id="${item.id}">Konfirmasi Pembayaran</button>
+      `;
+    }
+    if (item.status === "SUDAH_DIHUBUNGI") {
+      return `
+        <a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft">Lihat</a>
+        <button type="button" class="ad-btn ad-btn-primary" data-action="confirm-pay" data-id="${item.id}">Konfirmasi Pembayaran</button>
+      `;
+    }
+    if (item.status === "SELESAI") {
+      const anggotaId = item.anggota?.[0]?.id || item.anggota?.id || "";
+      return `
+        <a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft">Lihat</a>
+        ${
+          anggotaId
+            ? `<a href="admin-lihat-anggota.html?id=${anggotaId}" class="ad-btn ad-btn-primary">Lihat Anggota</a>`
+            : ""
+        }
+      `;
+    }
+    return "";
+  }
+
+  function renderApplicants() {
+    listEl.innerHTML = "";
+    emptyState.classList.toggle("hidden", allApplicants.length > 0);
+
+    for (const item of allApplicants) {
+      const meta = STATUS_UI_MAP[item.status] || { tone: "blue", label: item.status };
+      const card = document.createElement("article");
+      card.className = "ad-card";
+      card.innerHTML = `
+        <div class="ad-card-left">
+          <div class="ad-avatar ad-avatar-${meta.tone}">${escapeHtml(getInitials(item.nama_lengkap))}</div>
+          <div class="ad-info">
+            <div class="ad-name-row">
+              <span class="ad-name">${escapeHtml(item.nama_lengkap)}</span>
+              <span class="ad-badge ad-badge-${meta.tone}">${escapeHtml(meta.label)}</span>
+              ${item.status === "DITOLAK" && item.alasan_penolakan ? `<span class="ad-badge ad-badge-red">${escapeHtml(item.alasan_penolakan)}</span>` : ""}
+            </div>
+            <p class="ad-meta">
+              Tgl daftar: ${formatDateIndo(item.created_at)} &middot; ${escapeHtml(item.posisi_bermain)}
+            </p>
+          </div>
+        </div>
+        <div class="ad-actions">${renderActions(item)}</div>
+      `;
+      listEl.appendChild(card);
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.dataset.filter;
+      filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      refreshDashboard();
+    });
+  });
+
+  let searchTimer = null;
+  searchInput?.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(refreshDashboard, 250);
+  });
+
+  const payModal = ensurePaymentModal();
+  const payForm = document.getElementById("adPayForm");
+  let activePayApplicant = null;
+
+  payForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!activePayApplicant) return;
+
+    const btn = document.getElementById("adPaySubmit");
+    btn.disabled = true;
+    try {
+      const res = await konfirmasiPembayaran(activePayApplicant.id, {
+        tanggalBayar: document.getElementById("adPayTanggal").value,
+        nominal: document.getElementById("adPayNominal").value,
+        kelompokUsia: document.getElementById("adPayKelompok").value || null,
+        catatan: document.getElementById("adPayCatatan").value.trim(),
+      });
+      payModal.classList.add("hidden");
+      showToast(`Pembayaran dikonfirmasi! Nomor anggota: ${res.nomor_anggota}`);
+      await refreshDashboard();
+    } catch (err) {
+      showToast(getFriendlyErrorMessage(err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  listEl.addEventListener("click", async (e) => {
+    const actionBtn = e.target.closest("[data-action]");
+    if (!actionBtn) return;
+
+    const id = actionBtn.dataset.id;
+    const item = allApplicants.find((a) => a.id === id);
+    if (!item) return;
+
+    if (actionBtn.dataset.action === "wa") {
+      try {
+        const waUrl = await hubungiPendaftarViaWA(item.id, {
+          pesanTemplate: `Halo, kami Admin Gardior FA mengonfirmasi pendaftaran atas nama ${item.nama_lengkap}.`,
+        });
+        window.open(waUrl, "_blank", "noopener");
+        showToast(`Status ${item.nama_lengkap} diperbarui menjadi Sudah Dihubungi.`);
+        await refreshDashboard();
+      } catch (err) {
+        showToast(getFriendlyErrorMessage(err));
+      }
+    } else if (actionBtn.dataset.action === "confirm-pay") {
+      activePayApplicant = item;
+      document.getElementById("adPaySubtitle").textContent = `Konfirmasi pembayaran untuk ${item.nama_lengkap}.`;
+      document.getElementById("adPayTanggal").value = new Date().toISOString().slice(0, 10);
+      payModal.classList.remove("hidden");
+    }
+  });
+
+  await refreshDashboard();
+}
+
+async function initAdminKelolaAnggotaPage() {
+  const memberListEl = document.getElementById("akMemberList");
+  if (!memberListEl) return;
+
+  const searchInput = document.getElementById("akSearchInput");
+  const emptyState = document.getElementById("akEmptyState");
+  const filterBtns = document.querySelectorAll(".ak-filter-pill");
+  const showingText = document.getElementById("akShowingText");
+  const loadMoreBtn = document.getElementById("akLoadMoreBtn");
+  const loadMoreWrap = document.getElementById("akLoadMoreWrap");
+  const exportBtn = document.getElementById("akExportBtn");
+
+  const ageToneMap = { "U-9": "amber", "U-11": "cyan", "U-13": "green", "U-17": "purple" };
+  let activeAge = "all";
+  let currentPage = 0;
+  const pageSize = 8;
+  let loadedMembers = [];
+
+  async function refreshStats() {
+    try {
+      const stats = await getAdminDashboardStats();
+      document.querySelector(".ad-tab .ad-tab-count").textContent = stats.total_pendaftar ?? 0;
+      document.getElementById("akTabAnggotaCount").textContent = stats.total_anggota ?? 0;
+      document.getElementById("akCountAll").textContent = stats.total_anggota ?? 0;
+      document.getElementById("akCountU9").textContent = stats.anggota_u9 ?? 0;
+      document.getElementById("akCountU11").textContent = stats.anggota_u11 ?? 0;
+      document.getElementById("akCountU13").textContent = stats.anggota_u13 ?? 0;
+      document.getElementById("akCountU17").textContent = stats.anggota_u17 ?? 0;
+    } catch (_) {}
+  }
+
+  async function loadMembers(append = false) {
+    try {
+      const res = await listAnggota({
+        kelompokUsia: activeAge,
+        search: searchInput.value,
+        page: currentPage,
+        pageSize,
+      });
+
+      loadedMembers = append ? [...loadedMembers, ...res.items] : res.items;
+      emptyState.classList.toggle("hidden", loadedMembers.length > 0);
+      memberListEl.innerHTML = loadedMembers
+        .map((m) => {
+          const p = m.pendaftaran || {};
+          const tone = ageToneMap[m.kelompok_usia] || "green";
+          return `
+            <article class="ad-card">
+              <div class="ad-card-left">
+                <div class="ad-avatar ad-avatar-${tone}">${escapeHtml(getInitials(p.nama_lengkap))}</div>
+                <div class="ad-info">
+                  <div class="ad-name-row">
+                    <span class="ad-name">${escapeHtml(p.nama_lengkap)}</span>
+                    <span class="ad-badge ad-badge-${tone}">${escapeHtml(m.kelompok_usia)}</span>
+                  </div>
+                  <p class="ad-meta">${escapeHtml(m.nomor_anggota)} &middot; Gabung ${formatDateIndo(m.tanggal_bergabung)}</p>
+                </div>
+              </div>
+              <div class="ad-actions">
+                <a href="admin-lihat-anggota.html?id=${m.id}" class="ad-btn ak-btn-view">Lihat Anggota</a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      if (res.total === 0) {
+        loadMoreWrap.classList.add("hidden");
+      } else {
+        loadMoreWrap.classList.remove("hidden");
+        showingText.textContent = `Menampilkan ${loadedMembers.length} dari ${res.total} anggota`;
+        loadMoreBtn.classList.toggle("hidden", !res.hasMore);
+      }
+    } catch (err) {
+      showToast(getFriendlyErrorMessage(err));
+    }
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeAge = btn.dataset.age;
+      currentPage = 0;
+      filterBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      loadMembers(false);
+    });
+  });
+
+  let searchTimer = null;
+  searchInput?.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      currentPage = 0;
+      loadMembers(false);
+    }, 250);
+  });
+
+  loadMoreBtn?.addEventListener("click", () => {
+    currentPage += 1;
+    loadMembers(true);
+  });
+
+  exportBtn?.addEventListener("click", async () => {
+    try {
+      const { items } = await listAnggota({ kelompokUsia: activeAge, page: 0, pageSize: 1000 });
+      await exportAnggotaToExcel(items);
+      showToast(`Data ${items.length} anggota berhasil diunduh (Excel)!`);
+    } catch (err) {
+      showToast(getFriendlyErrorMessage(err));
+    }
+  });
+
+  await Promise.all([refreshStats(), loadMembers(false)]);
+}
+
+function bindDocumentPreviewAndDownload({ fotoRow, docRow, previewAttr, downloadAttr, modalPrefix }) {
+  const previewModal = document.getElementById(`${modalPrefix}PreviewModal`);
+  const previewTitle = document.getElementById(`${modalPrefix}PreviewTitle`);
+  const previewSub = document.getElementById(`${modalPrefix}PreviewSub`);
+  const previewStage = document.getElementById(`${modalPrefix}PreviewStage`);
+  const previewClose = document.getElementById(`${modalPrefix}PreviewClose`);
+
+  document.querySelectorAll(`[${previewAttr}]`).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const kind = btn.getAttribute(previewAttr);
+      const row = kind === "foto" ? fotoRow : docRow;
+      previewTitle.textContent = kind === "foto" ? "Pas Foto Calon Siswa (3×4)" : "KK / KIA / Akta Kelahiran";
+      previewSub.textContent = row ? row.storage_path.split("/").pop() : "Berkas tidak tersedia";
+
+      if (!row?.signedUrl) {
+        previewStage.innerHTML = `<p style="color:var(--text-secondary);font-size:13px;">Berkas belum tersedia di Storage.</p>`;
+      } else if (row.mime_type === "application/pdf") {
+        previewStage.innerHTML = `
+          <iframe src="${row.signedUrl}" title="Pratinjau PDF" style="width:100%;height:340px;border:1px solid #e2e8f0;border-radius:10px;"></iframe>
+          <a href="${row.signedUrl}" target="_blank" rel="noopener" class="btn btn-primary" style="font-size:13px;">Buka PDF di Tab Baru</a>
+        `;
+      } else {
+        previewStage.innerHTML = `<img src="${row.signedUrl}" alt="Pratinjau Berkas" />`;
+      }
+      previewModal.classList.remove("hidden");
+    });
+  });
+
+  document.querySelectorAll(`[${downloadAttr}]`).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const kind = btn.getAttribute(downloadAttr).includes("foto") ? fotoRow : docRow;
+      if (!kind?.signedUrl) {
+        showToast("URL unduhan berkas belum tersedia.");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = kind.signedUrl;
+      a.download = kind.storage_path.split("/").pop();
+      a.target = "_blank";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    });
+  });
+
+  previewClose?.addEventListener("click", () => previewModal.classList.add("hidden"));
+  previewModal?.addEventListener("click", (e) => {
+    if (e.target === previewModal) previewModal.classList.add("hidden");
+  });
+}
+
+async function initAdminDetailBerkasPage() {
+  const detailPage = document.querySelector(".page-admin-detail");
+  if (!detailPage || detailPage.classList.contains("page-admin-member-detail")) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const pendaftaranId = params.get("id");
+  if (!pendaftaranId) {
+    showToast("ID pendaftar tidak ditemukan di URL.");
+    return;
+  }
+
+  try {
+    const { pendaftaran: reg, berkas } = await getDetailPendaftar(pendaftaranId);
+    const age = calculateAgeYears(reg.tanggal_lahir);
+
+    document.getElementById("albAvatar").textContent = getInitials(reg.nama_lengkap);
+    document.getElementById("albName").textContent = reg.nama_lengkap;
+    document.getElementById("albMeta").innerHTML = `${age !== null ? `${age} Tahun` : ""} &middot; <span class="profil-meta-blue">${escapeHtml(reg.posisi_bermain)}</span>`;
+
+    const infoVals = document.querySelectorAll(".profil-info-grid .profil-info-val");
+    if (infoVals[0]) infoVals[0].textContent = reg.jenis_kelamin;
+    if (infoVals[1]) infoVals[1].textContent = `${reg.tempat_lahir}, ${formatDateIndo(reg.tanggal_lahir)}${age !== null ? ` (${age} Tahun)` : ""}`;
+    if (infoVals[2]) infoVals[2].textContent = reg.asal_sekolah;
+    if (infoVals[3]) infoVals[3].textContent = reg.posisi_bermain;
+    if (infoVals[4]) infoVals[4].textContent = reg.alamat;
+
+    const ortuVals = document.querySelectorAll(".profil-info-list .profil-info-val");
+    if (ortuVals[0]) ortuVals[0].textContent = reg.nama_wali;
+    const waliTag = document.querySelector(".profil-info-list .profil-tag-gray");
+    if (waliTag) waliTag.textContent = String(reg.hubungan_wali || "WALI").toUpperCase();
+    if (ortuVals[1]) ortuVals[1].textContent = reg.kontak_wali;
+    if (ortuVals[2]) ortuVals[2].textContent = reg.email_wali || "-";
+
+    const fotoRow = berkas.find((b) => b.jenis_berkas === "PAS_FOTO");
+    const docRow = berkas.find((b) => b.jenis_berkas === "DOKUMEN_IDENTITAS");
+
+    if (fotoRow) {
+      document.getElementById("albFotoName").textContent = fotoRow.storage_path.split("/").pop();
+      const metaSubs = document.querySelectorAll(".alb-doc-sub");
+      const metaTimes = document.querySelectorAll(".alb-doc-time");
+      if (metaSubs[0]) metaSubs[0].textContent = `${formatFileSize(fotoRow.ukuran_file)} · ${fotoRow.mime_type}`;
+      if (metaTimes[0]) metaTimes[0].textContent = `Diunggah: ${formatDateIndo(fotoRow.created_at, true)}`;
+    }
+    if (docRow) {
+      document.getElementById("albKkName").textContent = docRow.storage_path.split("/").pop();
+      const metaSubs = document.querySelectorAll(".alb-doc-sub");
+      const metaTimes = document.querySelectorAll(".alb-doc-time");
+      if (metaSubs[1]) metaSubs[1].textContent = `${formatFileSize(docRow.ukuran_file)} · ${docRow.mime_type}`;
+      if (metaTimes[1]) metaTimes[1].textContent = `Diunggah: ${formatDateIndo(docRow.created_at, true)}`;
+    }
+
+    const noteArea = document.getElementById("albAdminNote");
+    if (noteArea) noteArea.value = reg.catatan_internal || reg.alasan_penolakan || "";
+
+    const statusBadge = document.getElementById("albStatusBadge");
+    const statusText = document.getElementById("albStatusText");
+    const docBadges = document.querySelectorAll("[data-doc-badge]");
+
+    function renderBadgeState(status) {
+      statusBadge.classList.remove("alb-status-pending", "alb-status-approved", "alb-status-rejected");
+      statusText.textContent = STATUS_META[status]?.label || status;
+      if (status === "DITOLAK") {
+        statusBadge.classList.add("alb-status-rejected");
+        docBadges.forEach((b) => {
+          b.classList.remove("is-valid");
+          b.classList.add("is-revise");
+          b.querySelector("span").textContent = "Perlu Revisi";
+        });
+      } else if (status === "MENUNGGU_VERIFIKASI") {
+        statusBadge.classList.add("alb-status-pending");
+      } else {
+        statusBadge.classList.add("alb-status-approved");
+        docBadges.forEach((b) => {
+          b.classList.remove("is-revise");
+          b.classList.add("is-valid");
+          b.querySelector("span").textContent = "Tervalidasi";
+        });
+      }
+    }
+
+    renderBadgeState(reg.status);
+
+    bindDocumentPreviewAndDownload({
+      fotoRow,
+      docRow,
+      previewAttr: "data-preview",
+      downloadAttr: "data-download",
+      modalPrefix: "alb",
+    });
+
+    const btnApprove = document.getElementById("albBtnApprove");
+    const btnRevisi = document.getElementById("albBtnRevisi");
+
+    btnApprove?.addEventListener("click", async () => {
+      btnApprove.disabled = true;
+      try {
+        const newStatus = await verifikasiPendaftar(reg.id, {
+          aksi: "SETUJUI",
+          catatanInternal: noteArea?.value.trim() || null,
+        });
+        renderBadgeState(newStatus);
+        showToast("Berkas pendaftar berhasil disetujui!");
+      } catch (err) {
+        showToast(getFriendlyErrorMessage(err));
+      } finally {
+        btnApprove.disabled = false;
+      }
+    });
+
+    btnRevisi?.addEventListener("click", async () => {
+      const reason = noteArea?.value.trim();
+      if (!reason) {
+        showToast("Isi Catatan Verifikasi Admin sebagai alasan penolakan/revisi terlebih dahulu.");
+        noteArea?.focus();
+        return;
+      }
+      btnRevisi.disabled = true;
+      try {
+        const newStatus = await verifikasiPendaftar(reg.id, {
+          aksi: "TOLAK",
+          alasanPenolakan: reason,
+          catatanInternal: reason,
+        });
+        renderBadgeState(newStatus);
+        showToast("Permintaan revisi berkas telah dikirim ke pendaftar.");
+      } catch (err) {
+        showToast(getFriendlyErrorMessage(err));
+      } finally {
+        btnRevisi.disabled = false;
+      }
+    });
+  } catch (err) {
+    showToast(getFriendlyErrorMessage(err));
+  }
+}
+
+async function initAdminDetailAnggotaPage() {
+  const memberPage = document.querySelector(".page-admin-member-detail");
+  if (!memberPage) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const anggotaId = params.get("id");
+  if (!anggotaId) {
+    showToast("ID anggota tidak ditemukan di URL.");
+    return;
+  }
+
+  try {
+    const { anggota, pendaftaran: reg, berkas } = await getDetailAnggota(anggotaId);
+    const age = calculateAgeYears(reg.tanggal_lahir);
+
+    document.getElementById("alaAvatar").textContent = getInitials(reg.nama_lengkap);
+    document.getElementById("alaName").textContent = reg.nama_lengkap;
+    document.getElementById("alaMeta").innerHTML = `${escapeHtml(anggota.nomor_anggota)} &middot; Kelompok ${escapeHtml(anggota.kelompok_usia)} &middot; <span class="profil-meta-blue">${escapeHtml(reg.posisi_bermain)}</span>`;
+
+    const infoVals = document.querySelectorAll(".profil-info-grid .profil-info-val");
+    if (infoVals[0]) infoVals[0].textContent = reg.jenis_kelamin;
+    if (infoVals[1]) infoVals[1].textContent = `${reg.tempat_lahir}, ${formatDateIndo(reg.tanggal_lahir)}${age !== null ? ` (${age} Tahun)` : ""}`;
+    document.getElementById("alaSekolah").textContent = reg.asal_sekolah;
+    document.getElementById("alaPosisi").textContent = reg.posisi_bermain;
+    if (infoVals[4]) infoVals[4].textContent = reg.alamat;
+
+    const ortuVals = document.querySelectorAll(".profil-info-list .profil-info-val");
+    if (ortuVals[0]) ortuVals[0].textContent = reg.nama_wali;
+    const waliTag = document.querySelector(".profil-info-list .profil-tag-gray");
+    if (waliTag) waliTag.textContent = String(reg.hubungan_wali || "WALI").toUpperCase();
+    if (ortuVals[1]) ortuVals[1].textContent = reg.kontak_wali;
+    if (ortuVals[2]) ortuVals[2].textContent = reg.email_wali || "-";
+
+    const fotoRow = berkas.find((b) => b.jenis_berkas === "PAS_FOTO");
+    const docRow = berkas.find((b) => b.jenis_berkas === "DOKUMEN_IDENTITAS");
+
+    if (fotoRow) {
+      document.getElementById("alaFotoName").textContent = fotoRow.storage_path.split("/").pop();
+      const metaSubs = document.querySelectorAll(".alb-doc-sub");
+      const metaTimes = document.querySelectorAll(".alb-doc-time");
+      if (metaSubs[0]) metaSubs[0].textContent = `${formatFileSize(fotoRow.ukuran_file)} · ${fotoRow.mime_type}`;
+      if (metaTimes[0]) metaTimes[0].textContent = `Diunggah: ${formatDateIndo(fotoRow.created_at, true)}`;
+    }
+    if (docRow) {
+      document.getElementById("alaKkName").textContent = docRow.storage_path.split("/").pop();
+      const metaSubs = document.querySelectorAll(".alb-doc-sub");
+      const metaTimes = document.querySelectorAll(".alb-doc-time");
+      if (metaSubs[1]) metaSubs[1].textContent = `${formatFileSize(docRow.ukuran_file)} · ${docRow.mime_type}`;
+      if (metaTimes[1]) metaTimes[1].textContent = `Diunggah: ${formatDateIndo(docRow.created_at, true)}`;
+    }
+
+    bindDocumentPreviewAndDownload({
+      fotoRow,
+      docRow,
+      previewAttr: "data-ala-preview",
+      downloadAttr: "data-ala-download",
+      modalPrefix: "ala",
+    });
+  } catch (err) {
+    showToast(getFriendlyErrorMessage(err));
+  }
+}
+
+async function initAdminPages() {
+  const isAdminPage =
+    document.getElementById("adApplicantList") ||
+    document.getElementById("akMemberList") ||
+    document.querySelector(".page-admin-detail");
+
+  if (!isAdminPage) return;
+  if (!isSupabaseConfigured()) {
+    showToast("Konfigurasi Supabase belum diisi di assets/js/supabase-config.js.");
+    return;
+  }
+
+  const authCtx = await requireAdmin({ loginPath: "login.html", homePath: "index.html" });
+  if (!authCtx) return;
+
+  await initAdminDashboardPage();
+  await initAdminKelolaAnggotaPage();
+  await initAdminDetailBerkasPage();
+  await initAdminDetailAnggotaPage();
+}
+
+document.addEventListener("DOMContentLoaded", initAdminPages);

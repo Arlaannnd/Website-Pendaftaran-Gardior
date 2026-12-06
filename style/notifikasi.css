@@ -1,0 +1,154 @@
+/* ==========================================================================
+ * GARDIOR FA — NOTIFIKASI (notifikasi.html)
+ * ========================================================================== */
+
+.page-notif {
+  background-color: var(--page-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-main {
+  flex: 1;
+  max-width: 700px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 32px 24px 60px;
+}
+
+.notif-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+  padding: 0 0 4px;
+}
+
+.notif-count-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brand-blue);
+  padding: 18px 24px 12px;
+}
+
+.notif-divider {
+  height: 1px;
+  background-color: var(--border-soft);
+  margin: 0 24px;
+}
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.notif-item:hover {
+  background-color: #f8faff;
+}
+
+.notif-item:focus {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: -2px;
+}
+
+.notif-item-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+.notif-dot-red {
+  background-color: #ef4444;
+}
+
+.notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.notif-title-unread {
+  font-weight: 800;
+}
+
+.notif-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.4;
+}
+
+.notif-check-icon {
+  display: inline-flex;
+  align-items: center;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.notif-badge-baru {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background-color: #dc2626;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.notif-read-label {
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Responsive Notifikasi */
+@media (max-width: 520px) {
+  .notif-main {
+    padding: 24px 16px 48px;
+  }
+
+  .notif-item {
+    padding: 16px 18px;
+  }
+
+  .notif-count-label {
+    padding: 16px 18px 10px;
+  }
+
+  .notif-divider {
+    margin: 0 18px;
+  }
+}
