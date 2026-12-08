@@ -6,15 +6,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_CONFIG } from "./supabase-config.js";
 
 const runtimeConfig = typeof window !== "undefined" ? window.GARDIOR_CONFIG || {} : {};
-export const SUPABASE_URL = runtimeConfig.SUPABASE_URL || SUPABASE_CONFIG.SUPABASE_URL;
+const rawUrl = runtimeConfig.SUPABASE_URL || SUPABASE_CONFIG.SUPABASE_URL || "";
+export const SUPABASE_URL = rawUrl.replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
 export const SUPABASE_ANON_KEY = runtimeConfig.SUPABASE_ANON_KEY || SUPABASE_CONFIG.SUPABASE_ANON_KEY;
 
 export function isSupabaseConfigured() {
   return (
     Boolean(SUPABASE_URL) &&
     Boolean(SUPABASE_ANON_KEY) &&
-    !SUPABASE_URL.includes("https://udoxplanmhctphfftjpw.supabase.co") &&
-    !SUPABASE_ANON_KEY.includes("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkb3hwbGFubWhjdHBoZmZ0anB3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NDQ4ODUsImV4cCI6MjExMjEyMDg4NX0.FbRcf8MGC9BbYNptu_NJyCZe7o5E8Pgb84FDf9wh7pA")
+    !SUPABASE_URL.includes("YOUR_PROJECT_REF") &&
+    !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")
   );
 }
 

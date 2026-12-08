@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="../style/base.css" />
-  <link rel="stylesheet" href="../style/formulir.css" />
+  <link rel="stylesheet" href="../assets/style/base.css" />
+  <link rel="stylesheet" href="../assets/style/formulir.css" />
 </head>
 
 <body class="page-form">
@@ -77,22 +77,37 @@
           </div>
 
           <div class="reg-fields-stack">
-            <!-- Field 1: Pas Foto (Terunggah) -->
+            <!-- Field 1: Pas Foto -->
             <div class="reg-field">
               <label for="bPasFoto">
                 <span>Pas Foto Calon Siswa (Terbaru) <span class="req-star">*</span></span>
               </label>
               <p class="field-helper">Latar belakang polos, tampak depan wajah jelas, maks. 2 MB.</p>
 
-              <input type="file" id="bPasFoto" accept="image/*" class="sr-only" />
-              <div class="uploaded-file-card" id="pasFotoPreviewCard">
+              <input type="file" id="bPasFoto" accept="image/jpeg,image/png" class="sr-only" />
+
+              <div class="dropzone-box" id="pasFotoDropzone">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <div class="dropzone-title">Pilih Pas Foto atau Tarik ke Sini</div>
+                <div class="dropzone-sub">Mendukung JPG, PNG (Maksimal 2 MB)</div>
+                <button type="button" class="btn-file-action" id="btnBrowsePasFoto">Jelajahi Foto</button>
+              </div>
+
+              <!-- Preview jika Pas Foto sudah dipilih -->
+              <div class="uploaded-file-card hidden" id="pasFotoPreviewCard">
                 <div class="uploaded-file-left">
-                  <img src="../assets/pasfoto-sample.png" alt="Preview Pas Foto" class="uploaded-thumb"
-                    id="bPasFotoThumb" />
+                  <img src="" alt="Preview Pas Foto" class="uploaded-thumb" id="bPasFotoThumb" />
                   <div class="uploaded-meta">
-                    <div class="uploaded-name" id="bPasFotoName">pasfoto_rafi_2026.jpg</div>
+                    <div class="uploaded-name" id="bPasFotoName"></div>
                     <div class="uploaded-sub">
-                      <span id="bPasFotoSize">1.2 MB</span>
+                      <span id="bPasFotoSize"></span>
                       <span class="meta-dot">•</span>
                       <span class="status-valid">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
@@ -108,7 +123,7 @@
               </div>
             </div>
 
-            <!-- Field 2: Dokumen Identitas (Dropzone) -->
+            <!-- Field 2: Dokumen Identitas -->
             <div class="reg-field">
               <label for="bDokumen">
                 <span>Dokumen Identitas (KIA / Kartu Pelajar / Akta) <span class="req-star">*</span></span>
@@ -142,9 +157,9 @@
                     </svg>
                   </div>
                   <div class="uploaded-meta">
-                    <div class="uploaded-name" id="bDokumenName">dokumen_identitas.pdf</div>
+                    <div class="uploaded-name" id="bDokumenName"></div>
                     <div class="uploaded-sub">
-                      <span id="bDokumenSize">0.8 MB</span>
+                      <span id="bDokumenSize"></span>
                       <span class="meta-dot">•</span>
                       <span class="status-valid">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">

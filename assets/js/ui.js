@@ -132,6 +132,15 @@ export function getFriendlyErrorMessage(err, fallback = "Terjadi kesalahan. Sila
   if (msg.includes("Email not confirmed")) {
     return "Email belum dikonfirmasi. Silakan cek kotak masuk email Anda.";
   }
+  if (msg.includes("Email address") && msg.includes("is invalid")) {
+    return "Email ditolak oleh Supabase Auth. Gunakan alamat email aktif yang valid (atau matikan Confirm Email di pengaturan Supabase Auth untuk testing).";
+  }
+  if (msg.toLowerCase().includes("rate limit")) {
+    return "Terlalu banyak percobaan pengiriman email. Tunggu beberapa menit atau matikan Confirm Email di Supabase Dashboard.";
+  }
+  if (msg.includes("Database error saving new user")) {
+    return "Gagal menyimpan profil baru. Pastikan skrip SQL 01_schema.sql dan 02_triggers_and_rpc.sql sudah dijalankan serta nomor WhatsApp belum dipakai akun lain.";
+  }
   if (msg.includes("YOUR_PROJECT_REF")) {
     return "Konfigurasi Supabase belum diisi di assets/js/supabase-config.js.";
   }

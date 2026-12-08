@@ -1,5 +1,5 @@
 /**
- * Gardior FA — Backend Service & Page Binder: Formulir Pendaftaran 3 Langkah & Upload Storage
+ * Gardior FA — Backend Service & Page Binder: Formulir Pendaftaran 3 Halaman & Auto-Save Draft
  */
 import {
   supabase,
@@ -18,19 +18,35 @@ import {
 
 const PHOTO_MIME_TYPES = ["image/jpeg", "image/png"];
 const DRAFT_STORAGE_KEY = "gardior_form_draft";
+const ACTIVE_UID_KEY = "gardior_active_uid";
 
 /**
  * Konversi tanggal input (dd/mm/yyyy atau yyyy-mm-dd) menjadi YYYY-MM-DD untuk PostgreSQL DATE.
  */
 export function normalizeIsoDate(rawDate) {
   const val = String(rawDate || "").trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+  let iso = "";
 
-  const dmy = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (dmy) {
-    return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+    iso = val;
+  } else {
+    const dmy = val.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (dmy) {
+      iso = `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+    }
   }
-  throw new Error("Format tanggal lahir tidak valid. Gunakan dd/mm/yyyy atau yyyy-mm-dd.");
+
+  if (!iso) {
+    throw new Error("Format tanggal lahir tidak valid. Gunakan dd/mm/yyyy atau yyyy-mm-dd.");
+  }
+
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new Error("Tanggal lahir tidak valid. Periksa kembali hari, bulan, dan tahun.");
+  }
+
+  return iso;
 }
 
 function formatDateDmy(isoDate) {
@@ -46,9 +62,45 @@ function sanitizeFilename(originalName) {
     .replace(/^_+|_+$/g, "");
 }
 
-/**
- * Unggah file berkas ke bucket private 'berkas-pendaftaran' pada folder {pengguna_id}/{nama_file}.
- */
+/* ==========================================================================
+ * HELPER DRAFT LOCALSTORAGE (PER AKUN)
+ * ========================================================================== */
+
+function getEffectiveUserId(authCtx) {
+  const uid = authCtx?.user?.id || authCtx?.profile?.id;
+  if (uid) {
+    localStorage.setItem(ACTIVE_UID_KEY, uid);
+    return uid;
+  }
+  return localStorage.getItem(ACTIVE_UID_KEY) || "guest";
+}
+
+function getDraftKey(userId) {
+  return `${DRAFT_STORAGE_KEY}_${userId || localStorage.getItem(ACTIVE_UID_KEY) || "guest"}`;
+}
+
+function readDraft(userId) {
+  try {
+    return JSON.parse(localStorage.getItem(getDraftKey(userId)) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveDraft(patch, userId) {
+  const merged = { ...readDraft(userId), ...patch };
+  localStorage.setItem(getDraftKey(userId), JSON.stringify(merged));
+  return merged;
+}
+
+function clearDraft(userId) {
+  localStorage.removeItem(getDraftKey(userId));
+}
+
+/* ==========================================================================
+ * SUPABASE STORAGE & RPC SERVICES
+ * ========================================================================== */
+
 export async function uploadBerkasFile(userId, jenisBerkas, file) {
   if (!userId) throw new Error("ID pengguna tidak ditemukan.");
 
@@ -77,9 +129,6 @@ export async function uploadBerkasFile(userId, jenisBerkas, file) {
   };
 }
 
-/**
- * Ambil data pendaftaran aktif milik user (via v_pendaftaran_peserta) beserta berkas & signed URL.
- */
 export async function getMyRegistrationForForm() {
   const { data: pendaftaran, error } = await supabase
     .from("v_pendaftaran_peserta")
@@ -151,9 +200,6 @@ function buildRpcPayload(formData, uploadedPasFoto, uploadedDokumen) {
   };
 }
 
-/**
- * Langkah akhir pendaftaran baru: unggah berkas lalu panggil RPC submit_pendaftaran.
- */
 export async function submitRegistration(formData, { pasFotoFile, dokumenFile } = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
@@ -174,9 +220,6 @@ export async function submitRegistration(formData, { pasFotoFile, dokumenFile } 
   return pendaftaranId;
 }
 
-/**
- * Perbaiki & kirim ulang formulir saat status DITOLAK.
- */
 export async function resubmitRegistration(formData, { pasFotoFile, dokumenFile } = {}) {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData?.session?.user?.id;
@@ -197,338 +240,213 @@ export async function resubmitRegistration(formData, { pasFotoFile, dokumenFile 
 }
 
 /* ==========================================================================
- * PAGE BINDERS: formulir.html, formulir-ortu.html, formulir-berkas.html
+ * LANGKAH 1: formulir.html (Data Diri -> lanjut ke formulir-ortu.html)
  * ========================================================================== */
 
-function readDraft() {
-  try {
-    return JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY) || "{}");
-  } catch {
-    return {};
-  }
-}
-
-function saveDraft(patch) {
-  const merged = { ...readDraft(), ...patch };
-  sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(merged));
-  return merged;
-}
-
-async function initMultiStepForm(authCtx) {
+function setupStep1Page() {
   const form = document.getElementById("multiStepRegForm");
-  if (!form) return;
+  if (!form) return null;
 
-  const profile = authCtx?.profile || {};
-  const stepPanels = document.querySelectorAll("[data-step-panel]");
-  const stepIndicators = document.querySelectorAll("[data-step-indicator]");
-  const stepLines = document.querySelectorAll("[data-step-line]");
-  const regStepLabel = document.getElementById("regStepLabel");
-  const regStepPill = document.getElementById("regStepPill");
-  const btnPrevStep = document.getElementById("btnPrevStep");
   const btnNextStep = document.getElementById("btnNextStep");
-  const btnSubmitReg = document.getElementById("btnSubmitReg");
   const regStepError = document.getElementById("regStepError");
 
-  const fPasFoto = document.getElementById("fPasFoto");
-  const fDokumen = document.getElementById("fDokumen");
-  const fPasFotoName = document.getElementById("fPasFotoName");
-  const fPasFotoSize = document.getElementById("fPasFotoSize");
-  const fPasFotoThumb = document.getElementById("fPasFotoThumb");
-  const fDokumenDropzone = document.getElementById("fDokumenDropzone");
-  const fDokumenPreviewCard = document.getElementById("fDokumenPreviewCard");
-  const fDokumenName = document.getElementById("fDokumenName");
-  const fDokumenSize = document.getElementById("fDokumenSize");
-
-  const STEP_META = {
-    1: { label: "LANGKAH 1 : DATA DIRI", nextText: "Lanjut ke Orang Tua/Wali" },
-    2: { label: "LANGKAH 2 : DATA ORANG TUA/WALI", nextText: "Lanjut ke Berkas" },
-    3: { label: "LANGKAH 3 : VERIFIKASI BERKAS", nextText: "" },
+  const STEP1_FIELDS = {
+    nama_lengkap: "fNama",
+    jenis_kelamin: "fGender",
+    posisi_bermain: "fPosisi",
+    tempat_lahir: "fTempatLahir",
+    tanggal_lahir: "fTanggalLahir",
+    asal_sekolah: "fSekolah",
+    alamat: "fAlamat",
   };
 
-  let currentStep = 1;
-  let isResubmitMode = false;
-  let selectedPasFotoFile = null;
-  let selectedDokumenFile = null;
-  let hasExistingPasFoto = false;
-  let hasExistingDokumen = false;
-
-  // Cek apakah akun sudah punya pendaftaran di Supabase
-  try {
-    const existing = await getMyRegistrationForForm();
-    if (existing?.pendaftaran) {
-      const reg = existing.pendaftaran;
-      if (reg.status !== "DITOLAK") {
-        showToast("Anda sudah mengirimkan formulir pendaftaran. Mengalihkan ke halaman status...");
-        setTimeout(() => window.location.replace("status-pendaftaran.html"), 900);
-        return;
-      }
-
-      // Status DITOLAK: aktifkan mode perbaikan & kirim ulang
-      isResubmitMode = true;
-      btnSubmitReg.textContent = "Kirim Ulang Perbaikan";
-      document.getElementById("fNama").value = reg.nama_lengkap || "";
-      document.getElementById("fGender").value = reg.jenis_kelamin || "";
-      document.getElementById("fPosisi").value = reg.posisi_bermain || "";
-      document.getElementById("fTempatLahir").value = reg.tempat_lahir || "";
-      document.getElementById("fTanggalLahir").value = formatDateDmy(reg.tanggal_lahir);
-      document.getElementById("fSekolah").value = reg.asal_sekolah || "";
-      document.getElementById("fAlamat").value = reg.alamat || "";
-      document.getElementById("fWaliNama").value = reg.nama_wali || "";
-      document.getElementById("fWaliHubungan").value = reg.hubungan_wali || "Ayah Kandung";
-      document.getElementById("fWaliWa").value = reg.kontak_wali || "";
-      if (document.getElementById("fWaliEmail")) {
-        document.getElementById("fWaliEmail").value = reg.email_wali || "";
-      }
-
-      const fotoRow = existing.berkas.find((b) => b.jenis_berkas === "PAS_FOTO");
-      const docRow = existing.berkas.find((b) => b.jenis_berkas === "DOKUMEN_IDENTITAS");
-
-      if (fotoRow) {
-        hasExistingPasFoto = true;
-        fPasFotoName.textContent = fotoRow.storage_path.split("/").pop();
-        fPasFotoSize.textContent = formatFileSize(fotoRow.ukuran_file);
-        if (fotoRow.signedUrl && fPasFotoThumb) fPasFotoThumb.src = fotoRow.signedUrl;
-      }
-      if (docRow) {
-        hasExistingDokumen = true;
-        fDokumenName.textContent = docRow.storage_path.split("/").pop();
-        fDokumenSize.textContent = formatFileSize(docRow.ukuran_file);
-        fDokumenDropzone?.classList.add("hidden");
-        fDokumenPreviewCard?.classList.remove("hidden");
-      }
-    } else {
-      // Pendaftaran baru: prefill dari profil akun
-      if (profile.nama_lengkap) document.getElementById("fNama").value = profile.nama_lengkap;
-      if (profile.no_whatsapp) document.getElementById("fWaliWa").value = profile.no_whatsapp;
-      fPasFotoName.textContent = "Belum ada pas foto dipilih";
-      fPasFotoSize.textContent = "Maks. 2 MB (JPG/PNG)";
-    }
-  } catch (err) {
-    showToast(getFriendlyErrorMessage(err));
-  }
-
-  function renderStep(step) {
-    currentStep = step;
-    regStepError.classList.add("hidden");
-
-    stepPanels.forEach((panel) => {
-      panel.classList.toggle("hidden", Number(panel.dataset.stepPanel) !== step);
-    });
-    stepIndicators.forEach((ind) => {
-      const idx = Number(ind.dataset.stepIndicator);
-      const circle = ind.querySelector(".stepper-circle");
-      ind.classList.toggle("is-active", idx === step);
-      ind.classList.toggle("is-done", idx < step);
-      circle.textContent = idx < step ? "✓" : String(idx);
-    });
-    stepLines.forEach((line) => {
-      const idx = Number(line.dataset.stepLine);
-      line.classList.toggle("is-done", idx < step);
-    });
-
-    regStepLabel.textContent = STEP_META[step].label;
-    regStepPill.textContent = `${step}/3`;
-    btnPrevStep.classList.toggle("hidden", step === 1);
-    btnNextStep.classList.toggle("hidden", step === 3);
-    btnSubmitReg.classList.toggle("hidden", step !== 3);
-    if (STEP_META[step].nextText) btnNextStep.textContent = STEP_META[step].nextText;
-  }
+  let activeUserId = getEffectiveUserId(null);
 
   function showStepError(msg) {
+    if (!regStepError) return;
     regStepError.textContent = msg;
     regStepError.classList.remove("hidden");
   }
 
-  function validateStep(step) {
-    regStepError.classList.add("hidden");
-    const activePanel = document.querySelector(`[data-step-panel="${step}"]`);
-    const requiredInputs = activePanel.querySelectorAll("[required]");
+  function collectStep1Data() {
+    const data = {};
+    for (const [key, elId] of Object.entries(STEP1_FIELDS)) {
+      const el = document.getElementById(elId);
+      if (el) data[key] = el.value.trim();
+    }
+    return data;
+  }
+
+  function persistStep1(extra = {}) {
+    saveDraft({ ...collectStep1Data(), ...extra }, activeUserId);
+  }
+
+  function validateStep1() {
+    regStepError?.classList.add("hidden");
+    const step1Panel = document.querySelector('[data-step-panel="1"]') || form;
+    const requiredInputs = step1Panel.querySelectorAll("[required]");
 
     for (const el of requiredInputs) {
-      if (el.type === "checkbox" && !el.checked) {
-        showStepError("Harap centang persetujuan pernyataan data sebelum mengirim.");
-        return false;
-      }
-      if (el.type !== "checkbox" && el.type !== "file" && !el.value.trim()) {
+      if (!el.value.trim()) {
         showStepError("Harap lengkapi seluruh kolom bertanda (*) sebelum melanjutkan.");
         el.focus();
         return false;
       }
     }
 
-    if (step === 1) {
-      try {
-        normalizeIsoDate(document.getElementById("fTanggalLahir").value);
-      } catch (err) {
-        showStepError(err.message);
-        document.getElementById("fTanggalLahir").focus();
-        return false;
-      }
-    }
-
-    if (step === 3) {
-      if (!selectedPasFotoFile && !hasExistingPasFoto) {
-        showStepError("Harap pilih file Pas Foto calon siswa (JPG/PNG, maks. 2 MB).");
-        return false;
-      }
-      if (!selectedDokumenFile && !hasExistingDokumen) {
-        showStepError("Harap unggah Dokumen Identitas (KIA/Kartu Pelajar/Akta, maks. 2 MB).");
-        return false;
-      }
+    try {
+      normalizeIsoDate(document.getElementById("fTanggalLahir").value);
+    } catch (err) {
+      showStepError(err.message);
+      document.getElementById("fTanggalLahir")?.focus();
+      return false;
     }
 
     return true;
   }
 
-  btnNextStep.addEventListener("click", () => {
-    if (!validateStep(currentStep)) return;
-    if (currentStep < 3) {
-      renderStep(currentStep + 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  });
+  // Simpan otomatis setiap kali user mengetik atau memilih opsi
+  form.addEventListener("input", () => persistStep1({ lastPage: "formulir.html" }));
+  form.addEventListener("change", () => persistStep1({ lastPage: "formulir.html" }));
 
-  btnPrevStep.addEventListener("click", () => {
-    if (currentStep > 1) {
-      renderStep(currentStep - 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  });
-
-  document.getElementById("btnGantiFPasFoto")?.addEventListener("click", () => fPasFoto.click());
-  document.getElementById("btnBrowseFDokumen")?.addEventListener("click", () => fDokumen.click());
-  document.getElementById("btnGantiFDokumen")?.addEventListener("click", () => fDokumen.click());
-
-  fPasFoto.addEventListener("change", () => {
-    const file = fPasFoto.files[0];
-    if (!file) return;
-    try {
-      validateUploadFile(file, PHOTO_MIME_TYPES);
-      selectedPasFotoFile = file;
-      fPasFotoName.textContent = file.name;
-      fPasFotoSize.textContent = formatFileSize(file.size);
-      if (fPasFotoThumb) fPasFotoThumb.src = URL.createObjectURL(file);
-      regStepError.classList.add("hidden");
-    } catch (err) {
-      fPasFoto.value = "";
-      showStepError(err.message);
-    }
-  });
-
-  function applyFDokumenFile(file) {
-    if (!file) return;
-    try {
-      validateUploadFile(file, ALLOWED_MIME_TYPES);
-      selectedDokumenFile = file;
-      fDokumenName.textContent = file.name;
-      fDokumenSize.textContent = formatFileSize(file.size);
-      fDokumenDropzone?.classList.add("hidden");
-      fDokumenPreviewCard?.classList.remove("hidden");
-      regStepError.classList.add("hidden");
-    } catch (err) {
-      fDokumen.value = "";
-      showStepError(err.message);
-    }
-  }
-
-  fDokumen.addEventListener("change", () => applyFDokumenFile(fDokumen.files[0]));
-
-  if (fDokumenDropzone) {
-    ["dragenter", "dragover"].forEach((ev) => {
-      fDokumenDropzone.addEventListener(ev, (e) => {
-        e.preventDefault();
-        fDokumenDropzone.classList.add("is-dragover");
-      });
-    });
-    ["dragleave", "drop"].forEach((ev) => {
-      fDokumenDropzone.addEventListener(ev, (e) => {
-        e.preventDefault();
-        fDokumenDropzone.classList.remove("is-dragover");
-      });
-    });
-    fDokumenDropzone.addEventListener("drop", (e) => {
-      applyFDokumenFile(e.dataTransfer.files[0]);
-    });
-  }
-
-  form.addEventListener("submit", async (e) => {
+  // Tombol "Lanjut ke Orang Tua/Wali" -> validasi, simpan draft, pindah ke formulir-ortu.html
+  btnNextStep?.addEventListener("click", (e) => {
     e.preventDefault();
-    if (!validateStep(3)) return;
-
-    const defaultText = btnSubmitReg.textContent;
-    btnSubmitReg.disabled = true;
-    btnSubmitReg.textContent = "Mengunggah berkas & menyimpan...";
-
-    try {
-      const payload = {
-        nama_lengkap: document.getElementById("fNama").value.trim(),
-        jenis_kelamin: document.getElementById("fGender").value,
-        posisi_bermain: document.getElementById("fPosisi").value,
-        tempat_lahir: document.getElementById("fTempatLahir").value.trim(),
-        tanggal_lahir: document.getElementById("fTanggalLahir").value.trim(),
-        asal_sekolah: document.getElementById("fSekolah").value.trim(),
-        alamat: document.getElementById("fAlamat").value.trim(),
-        no_whatsapp: profile.no_whatsapp || document.getElementById("fWaliWa").value.trim(),
-        email: profile.email || "",
-        nama_wali: document.getElementById("fWaliNama").value.trim(),
-        hubungan_wali: document.getElementById("fWaliHubungan").value,
-        kontak_wali: document.getElementById("fWaliWa").value.trim(),
-        email_wali: document.getElementById("fWaliEmail")?.value.trim() || "",
-      };
-
-      const files = {
-        pasFotoFile: selectedPasFotoFile,
-        dokumenFile: selectedDokumenFile,
-      };
-
-      if (isResubmitMode) {
-        await resubmitRegistration(payload, files);
-        showToast("Perbaikan formulir berhasil dikirim! Menunggu verifikasi ulang.");
-      } else {
-        await submitRegistration(payload, files);
-        showToast("Pendaftaran berhasil dikirim! Mengalihkan ke status pendaftaran...");
-      }
-
-      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
-      setTimeout(() => {
-        window.location.replace("status-pendaftaran.html");
-      }, 1000);
-    } catch (err) {
-      showStepError(getFriendlyErrorMessage(err));
-    } finally {
-      btnSubmitReg.disabled = false;
-      btnSubmitReg.textContent = defaultText;
-    }
+    if (!validateStep1()) return;
+    persistStep1({ lastPage: "formulir-ortu.html" });
+    window.location.href = "formulir-ortu.html";
   });
 
-  const params = new URLSearchParams(window.location.search);
-  const initialStep = Number(params.get("step"));
-  if (initialStep >= 1 && initialStep <= 3) {
-    renderStep(initialStep);
+  // Cegah submit langsung di halaman 1 (arahkan ke halaman 2)
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validateStep1()) return;
+    persistStep1({ lastPage: "formulir-ortu.html" });
+    window.location.href = "formulir-ortu.html";
+  });
+
+  // Isi ulang dari localStorage segera saat halaman terbuka
+  const initialDraft = readDraft(activeUserId);
+  for (const [key, elId] of Object.entries(STEP1_FIELDS)) {
+    const el = document.getElementById(elId);
+    if (el && initialDraft[key]) el.value = initialDraft[key];
   }
+
+  // Sinkronisasi setelah sesi auth & data Supabase dimuat
+  return async function hydrateStep1(authCtx) {
+    activeUserId = getEffectiveUserId(authCtx);
+    const profile = authCtx?.profile || {};
+    const draft = readDraft(activeUserId);
+
+    try {
+      const existing = await getMyRegistrationForForm();
+      if (existing?.pendaftaran) {
+        const reg = existing.pendaftaran;
+        if (reg.status !== "DITOLAK") {
+          clearDraft(activeUserId);
+          showToast("Anda sudah mengirimkan formulir pendaftaran. Mengalihkan ke halaman status...");
+          setTimeout(() => window.location.replace("status-pendaftaran.html"), 900);
+          return;
+        }
+
+        // Mode perbaikan (DITOLAK): jangan auto-redirect ke halaman lain, izinkan edit dari Langkah 1
+        document.getElementById("fNama").value = draft.nama_lengkap || reg.nama_lengkap || "";
+        document.getElementById("fGender").value = draft.jenis_kelamin || reg.jenis_kelamin || "";
+        document.getElementById("fPosisi").value = draft.posisi_bermain || reg.posisi_bermain || "";
+        document.getElementById("fTempatLahir").value = draft.tempat_lahir || reg.tempat_lahir || "";
+        document.getElementById("fTanggalLahir").value =
+          draft.tanggal_lahir || formatDateDmy(reg.tanggal_lahir);
+        document.getElementById("fSekolah").value = draft.asal_sekolah || reg.asal_sekolah || "";
+        document.getElementById("fAlamat").value = draft.alamat || reg.alamat || "";
+        persistStep1({ lastPage: "formulir.html" });
+        return;
+      }
+    } catch (err) {
+      showToast(getFriendlyErrorMessage(err));
+    }
+
+    // Jika pendaftaran baru & tab sempat tertutup di halaman 2 atau 3, lanjutkan ke halaman terakhir
+    const isIntentionalBack =
+      new URLSearchParams(window.location.search).get("edit") === "1" ||
+      document.referrer.includes("formulir-ortu.html");
+
+    if (
+      !isIntentionalBack &&
+      (draft.lastPage === "formulir-ortu.html" || draft.lastPage === "formulir-berkas.html")
+    ) {
+      window.location.replace(draft.lastPage);
+      return;
+    }
+
+    // Pendaftaran baru di Langkah 1: pulihkan draft atau prefill nama dari profil
+    let hasRestored = false;
+    for (const [key, elId] of Object.entries(STEP1_FIELDS)) {
+      const el = document.getElementById(elId);
+      if (el && draft[key]) {
+        el.value = draft[key];
+        hasRestored = true;
+      }
+    }
+
+    if (!document.getElementById("fNama").value && profile.nama_lengkap) {
+      document.getElementById("fNama").value = profile.nama_lengkap;
+    }
+
+    if (hasRestored) {
+      showToast("Melanjutkan pengisian formulir dari data terakhir Anda.");
+    }
+  };
 }
 
-async function initStandaloneOrtuForm() {
+/* ==========================================================================
+ * LANGKAH 2: formulir-ortu.html (Data Wali -> lanjut ke formulir-berkas.html)
+ * ========================================================================== */
+
+/* ==========================================================================
+ * LANGKAH 2: formulir-ortu.html (Data Wali -> lanjut ke formulir-berkas.html)
+ * ========================================================================== */
+
+function setupStep2OrtuPage() {
   const ortuForm = document.getElementById("ortuStandaloneForm");
-  if (!ortuForm) return;
+  if (!ortuForm) return null;
 
   const ortuError = document.getElementById("ortuError");
-  const draft = readDraft();
-  if (draft.nama_wali) document.getElementById("oWaliNama").value = draft.nama_wali;
-  if (draft.hubungan_wali) document.getElementById("oWaliHubungan").value = draft.hubungan_wali;
-  if (draft.kontak_wali) document.getElementById("oWaliWa").value = draft.kontak_wali;
-  if (draft.email_wali) document.getElementById("oWaliEmail").value = draft.email_wali;
+  let activeUserId = getEffectiveUserId(null);
+
+  function collectOrtuData() {
+    return {
+      nama_wali: document.getElementById("oWaliNama")?.value.trim() || "",
+      hubungan_wali: document.getElementById("oWaliHubungan")?.value || "",
+      kontak_wali: document.getElementById("oWaliWa")?.value.trim() || "",
+      email_wali: document.getElementById("oWaliEmail")?.value.trim() || "",
+    };
+  }
+
+  function persistOrtu(extra = {}) {
+    saveDraft({ ...collectOrtuData(), ...extra }, activeUserId);
+  }
+
+  const initialDraft = readDraft(activeUserId);
+  if (initialDraft.nama_wali) document.getElementById("oWaliNama").value = initialDraft.nama_wali;
+  if (initialDraft.hubungan_wali) {
+    document.getElementById("oWaliHubungan").value = initialDraft.hubungan_wali;
+  }
+  if (initialDraft.kontak_wali) document.getElementById("oWaliWa").value = initialDraft.kontak_wali;
+  if (initialDraft.email_wali) document.getElementById("oWaliEmail").value = initialDraft.email_wali;
+
+  ortuForm.addEventListener("input", () => persistOrtu({ lastPage: "formulir-ortu.html" }));
+  ortuForm.addEventListener("change", () => persistOrtu({ lastPage: "formulir-ortu.html" }));
+
+  document.querySelector('a[href="formulir.html"]')?.addEventListener("click", () => {
+    persistOrtu({ lastPage: "formulir.html" });
+  });
 
   ortuForm.addEventListener("submit", (e) => {
     e.preventDefault();
     ortuError?.classList.add("hidden");
 
-    const namaWali = document.getElementById("oWaliNama").value.trim();
-    const hubunganWali = document.getElementById("oWaliHubungan").value;
-    const kontakWali = document.getElementById("oWaliWa").value.trim();
-    const emailWali = document.getElementById("oWaliEmail").value.trim();
-
-    if (!namaWali || !kontakWali) {
+    const data = collectOrtuData();
+    if (!data.nama_wali || !data.hubungan_wali || !data.kontak_wali) {
       if (ortuError) {
         ortuError.textContent = "Harap lengkapi kolom bertanda (*) sebelum melanjutkan.";
         ortuError.classList.remove("hidden");
@@ -536,71 +454,113 @@ async function initStandaloneOrtuForm() {
       return;
     }
 
-    saveDraft({
-      nama_wali: namaWali,
-      hubungan_wali: hubunganWali,
-      kontak_wali: kontakWali,
-      email_wali: emailWali,
-    });
+    persistOrtu({ lastPage: "formulir-berkas.html" });
     window.location.href = "formulir-berkas.html";
   });
+
+  return async function hydrateStep2(authCtx) {
+    activeUserId = getEffectiveUserId(authCtx);
+    const draft = readDraft(activeUserId);
+
+    try {
+      const existing = await getMyRegistrationForForm();
+      if (existing?.pendaftaran) {
+        const reg = existing.pendaftaran;
+        if (reg.status !== "DITOLAK") {
+          clearDraft(activeUserId);
+          window.location.replace("status-pendaftaran.html");
+          return;
+        }
+
+        document.getElementById("oWaliNama").value = draft.nama_wali || reg.nama_wali || "";
+        document.getElementById("oWaliHubungan").value =
+          draft.hubungan_wali || reg.hubungan_wali || "";
+        document.getElementById("oWaliWa").value = draft.kontak_wali || reg.kontak_wali || "";
+        document.getElementById("oWaliEmail").value = draft.email_wali ?? (reg.email_wali || "");
+        persistOrtu();
+        return;
+      }
+    } catch (_) {}
+
+    if (draft.nama_wali) document.getElementById("oWaliNama").value = draft.nama_wali;
+    if (draft.hubungan_wali) document.getElementById("oWaliHubungan").value = draft.hubungan_wali;
+    if (draft.kontak_wali) document.getElementById("oWaliWa").value = draft.kontak_wali;
+    if (draft.email_wali) document.getElementById("oWaliEmail").value = draft.email_wali;
+  };
 }
 
-async function initStandaloneBerkasForm(authCtx) {
+/* ==========================================================================
+ * LANGKAH 3: formulir-berkas.html (Upload Berkas & Kirim Pendaftaran)
+ * ========================================================================== */
+
+function setupStep3BerkasPage() {
   const berkasForm = document.getElementById("berkasStandaloneForm");
-  if (!berkasForm) return;
+  if (!berkasForm) return null;
 
   const bPasFoto = document.getElementById("bPasFoto");
   const bDokumen = document.getElementById("bDokumen");
+  const pasFotoDropzone = document.getElementById("pasFotoDropzone");
+  const pasFotoPreviewCard = document.getElementById("pasFotoPreviewCard");
+  const bPasFotoName = document.getElementById("bPasFotoName");
+  const bPasFotoSize = document.getElementById("bPasFotoSize");
+  const bPasFotoThumb = document.getElementById("bPasFotoThumb");
   const dokumenDropzone = document.getElementById("dokumenDropzone");
   const dokumenPreviewCard = document.getElementById("dokumenPreviewCard");
   const bSetuju = document.getElementById("bSetuju");
   const berkasError = document.getElementById("berkasError");
   const submitBtn = berkasForm.querySelector('[type="submit"]');
 
+  let activeUserId = getEffectiveUserId(null);
+  let activeProfile = {};
   let selectedPasFotoFile = null;
   let selectedDokumenFile = null;
   let existingReg = null;
 
-  try {
-    existingReg = await getMyRegistrationForForm();
-    if (existingReg?.pendaftaran) {
-      const fotoRow = existingReg.berkas.find((b) => b.jenis_berkas === "PAS_FOTO");
-      const docRow = existingReg.berkas.find((b) => b.jenis_berkas === "DOKUMEN_IDENTITAS");
-      if (fotoRow) {
-        document.getElementById("bPasFotoName").textContent = fotoRow.storage_path.split("/").pop();
-        document.getElementById("bPasFotoSize").textContent = formatFileSize(fotoRow.ukuran_file);
-        if (fotoRow.signedUrl) document.getElementById("bPasFotoThumb").src = fotoRow.signedUrl;
-      }
-      if (docRow) {
-        document.getElementById("bDokumenName").textContent = docRow.storage_path.split("/").pop();
-        document.getElementById("bDokumenSize").textContent = formatFileSize(docRow.ukuran_file);
-        dokumenDropzone.classList.add("hidden");
-        dokumenPreviewCard.classList.remove("hidden");
-      }
-    }
-  } catch (_) {}
+  document.querySelector('a[href="formulir-ortu.html"]')?.addEventListener("click", () => {
+    saveDraft({ lastPage: "formulir-ortu.html" }, activeUserId);
+  });
 
-  document.getElementById("btnGantiPasFoto")?.addEventListener("click", () => bPasFoto.click());
-  document.getElementById("btnBrowseDokumen")?.addEventListener("click", () => bDokumen.click());
-  document.getElementById("btnGantiDokumen")?.addEventListener("click", () => bDokumen.click());
+  document.getElementById("btnBrowsePasFoto")?.addEventListener("click", () => bPasFoto?.click());
+  document.getElementById("btnGantiPasFoto")?.addEventListener("click", () => bPasFoto?.click());
+  document.getElementById("btnBrowseDokumen")?.addEventListener("click", () => bDokumen?.click());
+  document.getElementById("btnGantiDokumen")?.addEventListener("click", () => bDokumen?.click());
 
-  bPasFoto.addEventListener("change", () => {
-    const file = bPasFoto.files[0];
+  function applyBPasFotoFile(file) {
     if (!file) return;
     try {
       validateUploadFile(file, PHOTO_MIME_TYPES);
       selectedPasFotoFile = file;
-      document.getElementById("bPasFotoName").textContent = file.name;
-      document.getElementById("bPasFotoSize").textContent = formatFileSize(file.size);
-      document.getElementById("bPasFotoThumb").src = URL.createObjectURL(file);
-      berkasError.classList.add("hidden");
+      if (bPasFotoName) bPasFotoName.textContent = file.name;
+      if (bPasFotoSize) bPasFotoSize.textContent = formatFileSize(file.size);
+      if (bPasFotoThumb) bPasFotoThumb.src = URL.createObjectURL(file);
+      pasFotoDropzone?.classList.add("hidden");
+      pasFotoPreviewCard?.classList.remove("hidden");
+      berkasError?.classList.add("hidden");
     } catch (err) {
       bPasFoto.value = "";
-      berkasError.textContent = err.message;
-      berkasError.classList.remove("hidden");
+      if (berkasError) {
+        berkasError.textContent = err.message;
+        berkasError.classList.remove("hidden");
+      }
     }
-  });
+  }
+
+  bPasFoto?.addEventListener("change", () => applyBPasFotoFile(bPasFoto.files[0]));
+  if (pasFotoDropzone) {
+    ["dragenter", "dragover"].forEach((ev) => {
+      pasFotoDropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        pasFotoDropzone.classList.add("is-dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      pasFotoDropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        pasFotoDropzone.classList.remove("is-dragover");
+      });
+    });
+    pasFotoDropzone.addEventListener("drop", (e) => applyBPasFotoFile(e.dataTransfer.files[0]));
+  }
 
   function applyBDokumenFile(file) {
     if (!file) return;
@@ -609,46 +569,52 @@ async function initStandaloneBerkasForm(authCtx) {
       selectedDokumenFile = file;
       document.getElementById("bDokumenName").textContent = file.name;
       document.getElementById("bDokumenSize").textContent = formatFileSize(file.size);
-      dokumenDropzone.classList.add("hidden");
-      dokumenPreviewCard.classList.remove("hidden");
-      berkasError.classList.add("hidden");
+      dokumenDropzone?.classList.add("hidden");
+      dokumenPreviewCard?.classList.remove("hidden");
+      berkasError?.classList.add("hidden");
     } catch (err) {
       bDokumen.value = "";
-      berkasError.textContent = err.message;
-      berkasError.classList.remove("hidden");
+      if (berkasError) {
+        berkasError.textContent = err.message;
+        berkasError.classList.remove("hidden");
+      }
     }
   }
 
-  bDokumen.addEventListener("change", () => applyBDokumenFile(bDokumen.files[0]));
-  ["dragenter", "dragover"].forEach((ev) => {
-    dokumenDropzone.addEventListener(ev, (e) => {
-      e.preventDefault();
-      dokumenDropzone.classList.add("is-dragover");
+  bDokumen?.addEventListener("change", () => applyBDokumenFile(bDokumen.files[0]));
+  if (dokumenDropzone) {
+    ["dragenter", "dragover"].forEach((ev) => {
+      dokumenDropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dokumenDropzone.classList.add("is-dragover");
+      });
     });
-  });
-  ["dragleave", "drop"].forEach((ev) => {
-    dokumenDropzone.addEventListener(ev, (e) => {
-      e.preventDefault();
-      dokumenDropzone.classList.remove("is-dragover");
+    ["dragleave", "drop"].forEach((ev) => {
+      dokumenDropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dokumenDropzone.classList.remove("is-dragover");
+      });
     });
-  });
-  dokumenDropzone.addEventListener("drop", (e) => applyBDokumenFile(e.dataTransfer.files[0]));
+    dokumenDropzone.addEventListener("drop", (e) => applyBDokumenFile(e.dataTransfer.files[0]));
+  }
 
   berkasForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    berkasError.classList.add("hidden");
+    berkasError?.classList.add("hidden");
 
-    if (!bSetuju.checked) {
-      berkasError.textContent = "Harap centang persetujuan pernyataan keaslian berkas sebelum mengirim.";
-      berkasError.classList.remove("hidden");
+    if (!bSetuju?.checked) {
+      if (berkasError) {
+        berkasError.textContent = "Harap centang persetujuan pernyataan keaslian berkas sebelum mengirim.";
+        berkasError.classList.remove("hidden");
+      }
       return;
     }
 
-    const profile = authCtx?.profile || {};
-    const draft = readDraft();
+    const draft = readDraft(activeUserId);
     const prevReg = existingReg?.pendaftaran;
 
     if (prevReg && prevReg.status === "DITOLAK") {
+      const defaultBtnText = submitBtn.textContent;
       submitBtn.disabled = true;
       submitBtn.textContent = "Mengirim ulang...";
       try {
@@ -659,8 +625,8 @@ async function initStandaloneBerkasForm(authCtx) {
             tanggal_lahir: draft.tanggal_lahir || prevReg.tanggal_lahir,
             jenis_kelamin: draft.jenis_kelamin || prevReg.jenis_kelamin,
             alamat: draft.alamat || prevReg.alamat,
-            no_whatsapp: prevReg.no_whatsapp || profile.no_whatsapp,
-            email: prevReg.email || profile.email,
+            no_whatsapp: prevReg.no_whatsapp || activeProfile.no_whatsapp || draft.kontak_wali,
+            email: prevReg.email || activeProfile.email || "",
             asal_sekolah: draft.asal_sekolah || prevReg.asal_sekolah,
             posisi_bermain: draft.posisi_bermain || prevReg.posisi_bermain,
             nama_wali: draft.nama_wali || prevReg.nama_wali,
@@ -670,54 +636,104 @@ async function initStandaloneBerkasForm(authCtx) {
           },
           { pasFotoFile: selectedPasFotoFile, dokumenFile: selectedDokumenFile }
         );
-        sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+        clearDraft(activeUserId);
         showToast("Perbaikan berkas berhasil dikirim ulang!");
         setTimeout(() => window.location.replace("status-pendaftaran.html"), 1000);
       } catch (err) {
-        berkasError.textContent = getFriendlyErrorMessage(err);
-        berkasError.classList.remove("hidden");
+        if (berkasError) {
+          berkasError.textContent = getFriendlyErrorMessage(err);
+          berkasError.classList.remove("hidden");
+        }
       } finally {
         submitBtn.disabled = false;
+        submitBtn.textContent = defaultBtnText;
       }
       return;
     }
 
-    // Jika pendaftaran baru tapi data diri langkah 1 belum terisi, arahkan ke formulir lengkap
-    if (!draft.nama_lengkap || !draft.tanggal_lahir || !draft.nama_wali) {
-      showToast("Silakan lengkapi Data Diri dan Data Wali terlebih dahulu.");
+    if (!draft.nama_lengkap || !draft.tanggal_lahir) {
+      showToast("Silakan lengkapi Data Diri pada Langkah 1 terlebih dahulu.");
       setTimeout(() => window.location.replace("formulir.html"), 900);
       return;
     }
+    if (!draft.nama_wali || !draft.hubungan_wali || !draft.kontak_wali) {
+      showToast("Silakan lengkapi Data Orang Tua/Wali pada Langkah 2 terlebih dahulu.");
+      setTimeout(() => window.location.replace("formulir-ortu.html"), 900);
+      return;
+    }
 
+    const defaultBtnText = submitBtn.textContent;
     submitBtn.disabled = true;
+    submitBtn.textContent = "Mengunggah berkas & menyimpan...";
     try {
       await submitRegistration(
         {
           ...draft,
-          no_whatsapp: profile.no_whatsapp || draft.kontak_wali,
-          email: profile.email,
+          no_whatsapp: activeProfile.no_whatsapp || draft.kontak_wali,
+          email: activeProfile.email || "",
         },
         { pasFotoFile: selectedPasFotoFile, dokumenFile: selectedDokumenFile }
       );
-      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      clearDraft(activeUserId);
       showToast("Pendaftaran berhasil dikirim!");
       setTimeout(() => window.location.replace("status-pendaftaran.html"), 1000);
     } catch (err) {
-      berkasError.textContent = getFriendlyErrorMessage(err);
-      berkasError.classList.remove("hidden");
+      if (berkasError) {
+        berkasError.textContent = getFriendlyErrorMessage(err);
+        berkasError.classList.remove("hidden");
+      }
     } finally {
       submitBtn.disabled = false;
+      submitBtn.textContent = defaultBtnText;
     }
   });
+
+  return async function hydrateStep3(authCtx) {
+    activeUserId = getEffectiveUserId(authCtx);
+    activeProfile = authCtx?.profile || {};
+
+    try {
+      existingReg = await getMyRegistrationForForm();
+      if (existingReg?.pendaftaran) {
+        const reg = existingReg.pendaftaran;
+        if (reg.status !== "DITOLAK") {
+          clearDraft(activeUserId);
+          window.location.replace("status-pendaftaran.html");
+          return;
+        }
+
+        if (submitBtn) submitBtn.textContent = "Kirim Ulang Perbaikan";
+        const fotoRow = existingReg.berkas.find((b) => b.jenis_berkas === "PAS_FOTO");
+        const docRow = existingReg.berkas.find((b) => b.jenis_berkas === "DOKUMEN_IDENTITAS");
+        if (fotoRow) {
+          if (bPasFotoName) bPasFotoName.textContent = fotoRow.storage_path.split("/").pop();
+          if (bPasFotoSize) bPasFotoSize.textContent = formatFileSize(fotoRow.ukuran_file);
+          if (fotoRow.signedUrl && bPasFotoThumb) bPasFotoThumb.src = fotoRow.signedUrl;
+          pasFotoDropzone?.classList.add("hidden");
+          pasFotoPreviewCard?.classList.remove("hidden");
+        }
+        if (docRow) {
+          document.getElementById("bDokumenName").textContent = docRow.storage_path.split("/").pop();
+          document.getElementById("bDokumenSize").textContent = formatFileSize(docRow.ukuran_file);
+          dokumenDropzone?.classList.add("hidden");
+          dokumenPreviewCard?.classList.remove("hidden");
+        }
+      }
+    } catch (_) {}
+  };
 }
 
-async function initFormPages() {
-  const isFormPage =
-    document.getElementById("multiStepRegForm") ||
-    document.getElementById("ortuStandaloneForm") ||
-    document.getElementById("berkasStandaloneForm");
+/* ==========================================================================
+ * INISIALISASI HALAMAN
+ * ========================================================================== */
 
-  if (!isFormPage) return;
+async function initFormPages() {
+  const hydrate1 = setupStep1Page();
+  const hydrate2 = setupStep2OrtuPage();
+  const hydrate3 = setupStep3BerkasPage();
+
+  if (!hydrate1 && !hydrate2 && !hydrate3) return;
+
   if (!isSupabaseConfigured()) {
     showToast("Konfigurasi Supabase belum diisi di assets/js/supabase-config.js.");
     return;
@@ -726,9 +742,9 @@ async function initFormPages() {
   const authCtx = await requireAuth("login.html");
   if (!authCtx) return;
 
-  await initMultiStepForm(authCtx);
-  await initStandaloneOrtuForm();
-  await initStandaloneBerkasForm(authCtx);
+  if (hydrate1) await hydrate1(authCtx);
+  if (hydrate2) await hydrate2(authCtx);
+  if (hydrate3) await hydrate3(authCtx);
 }
 
 document.addEventListener("DOMContentLoaded", initFormPages);

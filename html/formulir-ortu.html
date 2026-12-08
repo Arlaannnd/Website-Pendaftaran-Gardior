@@ -86,7 +86,8 @@
                 </svg>
                 <span>Nama lengkap orang tua / wali <span class="req-star">*</span></span>
               </label>
-              <input type="text" id="oWaliNama" class="reg-input" placeholder="Bambang Sudarsono, S.T." required />
+              <input type="text" id="oWaliNama" class="reg-input" placeholder="Masukkan nama lengkap orang tua / wali"
+                required />
             </div>
 
             <div class="reg-field">
@@ -102,6 +103,7 @@
               </label>
               <div class="select-wrap">
                 <select id="oWaliHubungan" class="reg-input" required>
+                  <option value="" disabled selected>Pilih hubungan dengan calon siswa</option>
                   <option value="Ayah Kandung">Ayah Kandung</option>
                   <option value="Ibu Kandung">Ibu Kandung</option>
                   <option value="Wali">Wali</option>
@@ -119,7 +121,7 @@
                 </svg>
                 <span>Nomor WhatsApp aktif <span class="req-star">*</span></span>
               </label>
-              <input type="tel" id="oWaliWa" class="reg-input" placeholder="0812-3456-7890" required />
+              <input type="tel" id="oWaliWa" class="reg-input" placeholder="Masukkan nomor WhatsApp aktif" required />
             </div>
 
             <div class="reg-field">
@@ -131,7 +133,8 @@
                 </svg>
                 <span>Email aktif orang tua / wali</span>
               </label>
-              <input type="email" id="oWaliEmail" class="reg-input" placeholder="bambang.sudarsono@gmail.com" />
+              <input type="email" id="oWaliEmail" class="reg-input"
+                placeholder="Masukkan email aktif orang tua / wali (opsional)" />
             </div>
 
             <!-- Kotak Informasi Privasi -->
@@ -185,6 +188,9 @@
       <p class="footer-copy">&copy; 2026 Gardior FA. All Rights Reserved.</p>
     </div>
   </footer>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="../assets/js/pendaftaran.js"></script>
 </body>
