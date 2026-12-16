@@ -844,6 +844,7 @@ async function initAdminDetailBerkasPage() {
     const statusBadge = document.getElementById("albStatusBadge");
     const statusText = document.getElementById("albStatusText");
     const docBadges = document.querySelectorAll("[data-doc-badge]");
+    const decisionRow = document.querySelector(".alb-decision-row");
 
     function renderBadgeState(status) {
       statusBadge.classList.remove("alb-status-pending", "alb-status-approved", "alb-status-rejected");
@@ -865,6 +866,10 @@ async function initAdminDetailBerkasPage() {
           b.querySelector("span").textContent = "Tervalidasi";
         });
       }
+
+      if (decisionRow && (status === "SUDAH_DIHUBUNGI" || status === "SELESAI")) {
+        decisionRow.remove();
+      }
     }
 
     renderBadgeState(reg.status);
@@ -879,45 +884,123 @@ async function initAdminDetailBerkasPage() {
 
     const btnApprove = document.getElementById("albBtnApprove");
     const btnRevisi = document.getElementById("albBtnRevisi");
+    const confirmModal = document.getElementById("albConfirmModal");
+    const confirmClose = document.getElementById("albConfirmClose");
+    const confirmCancel = document.getElementById("albConfirmCancel");
+    const confirmSubmit = document.getElementById("albConfirmSubmit");
+    const confirmIcon = document.getElementById("albConfirmIcon");
+    const confirmTitle = document.getElementById("albConfirmTitle");
+    const confirmSub = document.getElementById("albConfirmSub");
+    const confirmDesc = document.getElementById("albConfirmDesc");
+    const confirmNotePreview = document.getElementById("albConfirmNotePreview");
 
-    btnApprove?.addEventListener("click", async () => {
-      btnApprove.disabled = true;
-      try {
-        const newStatus = await verifikasiPendaftar(reg.id, {
-          aksi: "SETUJUI",
-          catatanInternal: noteArea?.value.trim() || null,
-        });
-        renderBadgeState(newStatus);
-        showToast("Berkas pendaftar berhasil disetujui! Mengalihkan ke dasbor...");
-        setTimeout(() => {
-          window.location.replace("admin-dashboard.html");
-        }, 700);
-      } catch (err) {
-        showToast(getFriendlyErrorMessage(err));
-        btnApprove.disabled = false;
+    let pendingDecision = null;
+
+    const closeConfirmModal = () => {
+      confirmModal?.classList.add("hidden");
+      pendingDecision = null;
+    };
+
+    function openConfirmModal(mode, reason = "") {
+      pendingDecision = { mode, reason };
+      const safeName = escapeHtml(reg.nama_lengkap);
+
+      if (mode === "approve") {
+        confirmIcon.className = "ala-confirm-icon alb-confirm-icon--approve";
+        confirmIcon.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>`;
+        confirmTitle.textContent = "Konfirmasi Setujui Berkas";
+        confirmSub.textContent = "Berkas pendaftar akan dinyatakan valid";
+        confirmDesc.innerHTML = `Apakah Anda yakin ingin menyetujui berkas pendaftaran atas nama <strong>${safeName}</strong>?`;
+        confirmNotePreview?.classList.add("hidden");
+        confirmSubmit.className = "alb-btn-confirm-approve";
+        confirmSubmit.textContent = "Ya, Setujui Berkas";
+      } else {
+        confirmIcon.className = "ala-confirm-icon";
+        confirmIcon.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>`;
+        confirmTitle.textContent = "Konfirmasi Minta Revisi";
+        confirmSub.textContent = "Pendaftar akan diminta memperbaiki berkas";
+        confirmDesc.innerHTML = `Apakah Anda yakin ingin meminta revisi berkas untuk <strong>${safeName}</strong> dengan catatan berikut?`;
+        if (confirmNotePreview) {
+          confirmNotePreview.textContent = reason;
+          confirmNotePreview.classList.remove("hidden");
+        }
+        confirmSubmit.className = "ala-btn-confirm-delete";
+        confirmSubmit.textContent = "Ya, Kirim Revisi";
+      }
+
+      confirmSubmit.disabled = false;
+      confirmModal?.classList.remove("hidden");
+    }
+
+    confirmClose?.addEventListener("click", closeConfirmModal);
+    confirmCancel?.addEventListener("click", closeConfirmModal);
+    confirmModal?.addEventListener("click", (e) => {
+      if (e.target === confirmModal) closeConfirmModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && confirmModal && !confirmModal.classList.contains("hidden")) {
+        closeConfirmModal();
       }
     });
 
-    btnRevisi?.addEventListener("click", async () => {
+    btnApprove?.addEventListener("click", () => {
+      openConfirmModal("approve");
+    });
+
+    btnRevisi?.addEventListener("click", () => {
       const reason = noteArea?.value.trim();
       if (!reason) {
         showToast("Isi Catatan Verifikasi Admin sebagai alasan penolakan/revisi terlebih dahulu.");
         noteArea?.focus();
         return;
       }
-      btnRevisi.disabled = true;
-      try {
-        const newStatus = await verifikasiPendaftar(reg.id, {
-          aksi: "TOLAK",
-          alasanPenolakan: reason,
-          catatanInternal: reason,
-        });
-        renderBadgeState(newStatus);
-        showToast("Permintaan revisi berkas telah dikirim ke pendaftar.");
-      } catch (err) {
-        showToast(getFriendlyErrorMessage(err));
-      } finally {
-        btnRevisi.disabled = false;
+      openConfirmModal("revisi", reason);
+    });
+
+    confirmSubmit?.addEventListener("click", async () => {
+      if (!pendingDecision) return;
+      const { mode, reason } = pendingDecision;
+      const defaultText = confirmSubmit.textContent;
+      confirmSubmit.disabled = true;
+      confirmSubmit.textContent = "Memproses...";
+
+      if (mode === "approve") {
+        if (btnApprove) btnApprove.disabled = true;
+        try {
+          const newStatus = await verifikasiPendaftar(reg.id, {
+            aksi: "SETUJUI",
+            catatanInternal: noteArea?.value.trim() || null,
+          });
+          closeConfirmModal();
+          renderBadgeState(newStatus);
+          showToast("Berkas pendaftar berhasil disetujui! Mengalihkan ke dasbor...");
+          setTimeout(() => {
+            window.location.replace("admin-dashboard.html");
+          }, 700);
+        } catch (err) {
+          showToast(getFriendlyErrorMessage(err));
+          confirmSubmit.disabled = false;
+          confirmSubmit.textContent = defaultText;
+          if (btnApprove) btnApprove.disabled = false;
+        }
+      } else {
+        if (btnRevisi) btnRevisi.disabled = true;
+        try {
+          const newStatus = await verifikasiPendaftar(reg.id, {
+            aksi: "TOLAK",
+            alasanPenolakan: reason,
+            catatanInternal: reason,
+          });
+          closeConfirmModal();
+          renderBadgeState(newStatus);
+          showToast("Permintaan revisi berkas telah dikirim ke pendaftar.");
+        } catch (err) {
+          showToast(getFriendlyErrorMessage(err));
+          confirmSubmit.disabled = false;
+          confirmSubmit.textContent = defaultText;
+        } finally {
+          if (btnRevisi) btnRevisi.disabled = false;
+        }
       }
     });
   } catch (err) {
