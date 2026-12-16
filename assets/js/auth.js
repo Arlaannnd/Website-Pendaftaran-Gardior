@@ -120,6 +120,26 @@ export async function logoutAccount(redirectPath = "index.html") {
   }
 }
 
+/**
+ * Pasang handler klik logout untuk tombol yang cocok dengan selector.
+ */
+export function bindLogoutTriggers(selector = "[data-admin-logout]", redirectPath = "index.html") {
+  document.querySelectorAll(selector).forEach((btn) => {
+    if (btn.dataset.logoutBound === "1") return;
+    btn.dataset.logoutBound = "1";
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        showToast("Berhasil keluar dari akun.");
+        await logoutAccount(redirectPath);
+      } catch (err) {
+        btn.disabled = false;
+        showToast(getFriendlyErrorMessage(err));
+      }
+    });
+  });
+}
+
 function showInlineError(form, existingEl, msg) {
   let errEl = existingEl;
   if (!errEl) {

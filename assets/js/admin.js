@@ -18,6 +18,7 @@ import {
   formatFileSize,
   getFriendlyErrorMessage,
 } from "./ui.js";
+import { bindLogoutTriggers } from "./auth.js";
 
 /**
  * Ambil statistik dasbor admin (jumlah per status & per kelompok usia anggota).
@@ -28,10 +29,17 @@ export async function getAdminDashboardStats() {
   return data;
 }
 
+function isAlreadyMember(item) {
+  if (!item) return false;
+  if (Array.isArray(item.anggota)) return item.anggota.length > 0;
+  return Boolean(item.anggota?.id);
+}
+
 /**
  * Ambil daftar pendaftar untuk Tab Pendaftar dengan filter status dan pencarian nama.
+ * Secara default mengecualikan pendaftar yang sudah terdaftar sebagai anggota resmi.
  */
-export async function listPendaftar({ status = "ALL", search = "" } = {}) {
+export async function listPendaftar({ status = "ALL", search = "", excludeMembers = true } = {}) {
   let query = supabase
     .from("pendaftaran")
     .select(`
@@ -68,7 +76,10 @@ export async function listPendaftar({ status = "ALL", search = "" } = {}) {
 
   const { data, error } = await query;
   if (error) throw error;
-  return data || [];
+  const rows = data || [];
+  return excludeMembers
+    ? rows.filter((row) => !isAlreadyMember(row) && row.status !== "SELESAI")
+    : rows;
 }
 
 /**
@@ -278,6 +289,21 @@ export async function updateAnggota(anggotaId, updates) {
   return data;
 }
 
+/**
+ * Hapus data anggota resmi dari tabel anggota.
+ */
+export async function deleteAnggota(anggotaId) {
+  if (!anggotaId) throw new Error("ID anggota wajib disediakan.");
+
+  const { error } = await supabase
+    .from("anggota")
+    .delete()
+    .eq("id", anggotaId);
+
+  if (error) throw error;
+  return true;
+}
+
 function mapAnggotaForExport(anggotaList) {
   return (anggotaList || []).map((item, idx) => {
     const p = item.pendaftaran || {};
@@ -423,19 +449,37 @@ async function initAdminDashboardPage() {
 
   async function refreshDashboard() {
     try {
-      const [stats, rows] = await Promise.all([
+      const [stats, activeRows] = await Promise.all([
         getAdminDashboardStats(),
-        listPendaftar({ status: FILTER_TO_DB[activeFilter] || "ALL", search: searchInput.value }),
+        listPendaftar({ status: "ALL", search: "", excludeMembers: true }),
       ]);
-      allApplicants = rows;
 
-      document.getElementById("countMenunggu").textContent = stats.menunggu ?? 0;
-      document.getElementById("countDisetujui").textContent = stats.disetujui ?? 0;
-      document.getElementById("countDihubungi").textContent = stats.dihubungi ?? 0;
-      document.getElementById("countSelesai").textContent = stats.selesai ?? 0;
-      document.getElementById("countDitolak").textContent = stats.ditolak ?? 0;
-      document.getElementById("adTabPendaftarCount").textContent = stats.total_pendaftar ?? 0;
-      document.getElementById("adSummaryTotal").textContent = `${stats.total_pendaftar ?? 0} Pendaftar`;
+      const counts = {
+        MENUNGGU_VERIFIKASI: 0,
+        DISETUJUI: 0,
+        SUDAH_DIHUBUNGI: 0,
+        SELESAI: 0,
+        DITOLAK: 0,
+      };
+      for (const row of activeRows) {
+        if (counts[row.status] !== undefined) counts[row.status] += 1;
+      }
+
+      const targetStatus = FILTER_TO_DB[activeFilter] || "ALL";
+      const keyword = String(searchInput?.value || "").trim().toLowerCase();
+      allApplicants = activeRows.filter((row) => {
+        const matchStatus = targetStatus === "ALL" || row.status === targetStatus;
+        const matchName = !keyword || String(row.nama_lengkap || "").toLowerCase().includes(keyword);
+        return matchStatus && matchName;
+      });
+
+      document.getElementById("countMenunggu").textContent = counts.MENUNGGU_VERIFIKASI;
+      document.getElementById("countDisetujui").textContent = counts.DISETUJUI;
+      document.getElementById("countDihubungi").textContent = counts.SUDAH_DIHUBUNGI;
+      document.getElementById("countSelesai").textContent = counts.SELESAI;
+      document.getElementById("countDitolak").textContent = counts.DITOLAK;
+      document.getElementById("adTabPendaftarCount").textContent = activeRows.length;
+      document.getElementById("adSummaryTotal").textContent = `${activeRows.length} Pendaftar`;
       document.getElementById("adTabAnggotaCount").textContent = stats.total_anggota ?? 0;
 
       renderApplicants();
@@ -535,7 +579,7 @@ async function initAdminDashboardPage() {
         catatan: document.getElementById("adPayCatatan").value.trim(),
       });
       payModal.classList.add("hidden");
-      showToast(`Pembayaran dikonfirmasi! Nomor anggota: ${res.nomor_anggota}`);
+      showToast(`Pembayaran dikonfirmasi! Nomor anggota: ${res.nomor_anggota}. Data dipindahkan ke tab Anggota.`);
       await refreshDashboard();
     } catch (err) {
       showToast(getFriendlyErrorMessage(err));
@@ -594,8 +638,11 @@ async function initAdminKelolaAnggotaPage() {
 
   async function refreshStats() {
     try {
-      const stats = await getAdminDashboardStats();
-      document.querySelector(".ad-tab .ad-tab-count").textContent = stats.total_pendaftar ?? 0;
+      const [stats, activePendaftar] = await Promise.all([
+        getAdminDashboardStats(),
+        listPendaftar({ status: "ALL", search: "", excludeMembers: true }),
+      ]);
+      document.querySelector(".ad-tab .ad-tab-count").textContent = activePendaftar.length;
       document.getElementById("akTabAnggotaCount").textContent = stats.total_anggota ?? 0;
       document.getElementById("akCountAll").textContent = stats.total_anggota ?? 0;
       document.getElementById("akCountU9").textContent = stats.anggota_u9 ?? 0;
@@ -934,6 +981,51 @@ async function initAdminDetailAnggotaPage() {
       downloadAttr: "data-ala-download",
       modalPrefix: "ala",
     });
+
+    const btnDelete = document.getElementById("alaBtnDelete");
+    const deleteModal = document.getElementById("alaDeleteModal");
+    const deleteClose = document.getElementById("alaDeleteClose");
+    const deleteCancel = document.getElementById("alaDeleteCancel");
+    const deleteConfirm = document.getElementById("alaDeleteConfirm");
+    const deleteMemberName = document.getElementById("alaDeleteMemberName");
+    const deleteMemberNo = document.getElementById("alaDeleteMemberNo");
+
+    if (deleteMemberName) deleteMemberName.textContent = reg.nama_lengkap;
+    if (deleteMemberNo) deleteMemberNo.textContent = anggota.nomor_anggota || "-";
+
+    const closeDeleteModal = () => deleteModal?.classList.add("hidden");
+
+    btnDelete?.addEventListener("click", () => {
+      deleteModal?.classList.remove("hidden");
+    });
+    deleteClose?.addEventListener("click", closeDeleteModal);
+    deleteCancel?.addEventListener("click", closeDeleteModal);
+    deleteModal?.addEventListener("click", (e) => {
+      if (e.target === deleteModal) closeDeleteModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && deleteModal && !deleteModal.classList.contains("hidden")) {
+        closeDeleteModal();
+      }
+    });
+
+    deleteConfirm?.addEventListener("click", async () => {
+      const defaultText = deleteConfirm.textContent;
+      deleteConfirm.disabled = true;
+      deleteConfirm.textContent = "Menghapus...";
+      try {
+        await deleteAnggota(anggota.id);
+        closeDeleteModal();
+        showToast(`Anggota ${reg.nama_lengkap} berhasil dihapus.`);
+        setTimeout(() => {
+          window.location.replace("admin-kelola-anggota.html");
+        }, 800);
+      } catch (err) {
+        showToast(getFriendlyErrorMessage(err));
+        deleteConfirm.disabled = false;
+        deleteConfirm.textContent = defaultText;
+      }
+    });
   } catch (err) {
     showToast(getFriendlyErrorMessage(err));
   }
@@ -953,6 +1045,8 @@ async function initAdminPages() {
 
   const authCtx = await requireAdmin({ loginPath: "login.html", homePath: "index.html" });
   if (!authCtx) return;
+
+  bindLogoutTriggers("[data-admin-logout]", "index.html");
 
   await initAdminDashboardPage();
   await initAdminKelolaAnggotaPage();

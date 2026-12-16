@@ -14,6 +14,7 @@ import {
   formatRupiah,
   getFriendlyErrorMessage,
 } from "./ui.js";
+import { bindLogoutTriggers } from "./auth.js";
 
 export const KATEGORI_KONTEN = [
   "HERO",
@@ -232,6 +233,7 @@ async function initPublicLandingPage() {
   if (isAdminHome) {
     const authCtx = await requireAdmin({ loginPath: "login.html", homePath: "index.html" });
     if (!authCtx) return;
+    bindLogoutTriggers("[data-admin-logout]", "index.html");
 
     const modal = document.getElementById("adminEditModal");
     const modalTitle = document.getElementById("adminEditModalTitle");
