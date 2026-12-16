@@ -210,19 +210,20 @@ async function initPublicLandingPage() {
         const profile = await getCurrentProfile();
         const guestNav = document.getElementById("guestNavActions");
         const memberNav = document.getElementById("memberNavActions");
+        const htmlPrefix = window.location.pathname.includes("/html/") ? "" : "html/";
         if (profile?.role === "admin" && guestNav) {
-          guestNav.innerHTML = `<a href="admin-beranda.html" class="btn btn-primary btn-admin-pill">Beranda Admin</a> <a href="admin-dashboard.html" class="btn btn-outline">Dasbor Admin</a>`;
+          guestNav.innerHTML = `<a href="${htmlPrefix}admin-beranda.html" class="btn btn-primary btn-admin-pill">Beranda Admin</a> <a href="${htmlPrefix}admin-dashboard.html" class="btn btn-outline">Dasbor Admin</a>`;
         } else if (guestNav && memberNav) {
           guestNav.classList.add("hidden");
           memberNav.classList.remove("hidden");
           document.getElementById("btnProfile")?.addEventListener("click", () => {
-            window.location.href = "profil.html";
+            window.location.href = `${htmlPrefix}profil.html`;
           });
           document.getElementById("btnNotifications")?.addEventListener("click", () => {
-            window.location.href = "notifikasi.html";
+            window.location.href = `${htmlPrefix}notifikasi.html`;
           });
           document.getElementById("btnFormulir")?.addEventListener("click", () => {
-            window.location.href = "formulir.html";
+            window.location.href = `${htmlPrefix}formulir.html`;
           });
         }
       }
@@ -231,9 +232,9 @@ async function initPublicLandingPage() {
 
   // Mode Inline Edit Admin pada admin-beranda.html
   if (isAdminHome) {
-    const authCtx = await requireAdmin({ loginPath: "login.html", homePath: "index.html" });
+    const authCtx = await requireAdmin({ loginPath: "login.html", homePath: "../index.html" });
     if (!authCtx) return;
-    bindLogoutTriggers("[data-admin-logout]", "index.html");
+    bindLogoutTriggers("[data-admin-logout]", "../index.html");
 
     const modal = document.getElementById("adminEditModal");
     const modalTitle = document.getElementById("adminEditModalTitle");

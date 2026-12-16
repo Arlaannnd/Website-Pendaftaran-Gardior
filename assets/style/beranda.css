@@ -439,22 +439,304 @@
   }
 }
 
-@media (max-width: 520px) {
-  .steps-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 640px) {
+  .main-content {
+    padding: 14px 0 40px;
   }
 
-  .stat-pill {
+  .hero-card {
+    min-height: 0;
+    border-radius: 18px;
+    padding: 145px 18px 18px;
+  }
+
+  .hero-bg-img {
+    height: 74%;
+    object-position: center 18%;
+  }
+
+  .hero-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(6, 20, 56, 0.1) 0%,
+      rgba(6, 20, 56, 0.62) 38%,
+      #071944 64%,
+      #071944 100%
+    );
+  }
+
+  .hero-content {
+    max-width: 100%;
     width: 100%;
   }
 
+  .hero-title {
+    font-size: 27px;
+    line-height: 1.12;
+    margin-bottom: 10px;
+  }
+
+  .hero-description {
+    font-size: 12.5px;
+    line-height: 1.55;
+    margin-bottom: 18px;
+  }
+
+  .hero-cta-wrap {
+    margin-bottom: 18px;
+  }
+
+  .hero-cta-wrap .btn-hero {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .stat-pill {
+    min-width: 0;
+    width: 100%;
+    padding: 12px 10px;
+    gap: 10px;
+    border-radius: 12px;
+  }
+
+  .stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .stat-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .stat-value {
+    font-size: 16px;
+  }
+
+  .stat-label {
+    font-size: 8.5px;
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+
+  .section-block {
+    margin-top: 32px;
+  }
+
+  .section-header {
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    font-size: 21px;
+    margin-bottom: 4px;
+  }
+
+  .section-subtitle {
+    font-size: 12.5px;
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .step-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: start;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+
+  .step-card:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 34px;
+    bottom: -13px;
+    width: 2px;
+    height: 12px;
+    background-color: var(--brand-blue);
+  }
+
+  .step-badge {
+    grid-row: 1 / span 2;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 0;
+  }
+
+  .step-title {
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .step-desc {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .info-fee-grid {
+    gap: 30px;
+  }
+
+  .card {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .card-head {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .card-title {
+    font-size: 15.5px;
+  }
+
+  .card-sub {
+    font-size: 12px;
+  }
+
+  .schedule-list {
+    gap: 8px;
+  }
+
+  .schedule-row {
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+
+  .age-badge {
+    min-width: 46px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    border-radius: 7px;
+  }
+
+  .schedule-time {
+    font-size: 12.5px;
+  }
+
+  .mini-cards-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .mini-card {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    column-gap: 12px;
+    row-gap: 10px;
+    align-items: center;
+  }
+
+  .mini-card .icon-box {
+    margin-bottom: 0;
+  }
+
+  .mini-card-title {
+    font-size: 15px;
+    margin-bottom: 0;
+  }
+
+  .mini-card-text {
+    grid-column: 1 / -1;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .fee-list {
+    gap: 10px;
+  }
+
   .fee-row {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 12px;
+    border-radius: 12px;
+  }
+
+  .fee-left {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .fee-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  .fee-name {
+    font-size: 13.5px;
+  }
+
+  .fee-note {
+    font-size: 11px;
   }
 
   .fee-right {
-    text-align: left;
-    padding-left: 54px;
+    text-align: right;
+    padding-left: 0;
+  }
+
+  .fee-price {
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+
+  .fee-unit {
+    font-size: 10.5px;
+  }
+
+  .cta-banner {
+    margin-top: 32px;
+    border-radius: 18px;
+    padding: 30px 18px;
+  }
+
+  .cta-badge {
+    font-size: 10px;
+    padding: 6px 12px;
+    margin-bottom: 14px;
+  }
+
+  .cta-title {
+    font-size: 22px;
+    margin-bottom: 18px;
+  }
+
+  .cta-banner .btn-yellow {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 14px;
+    border-radius: 10px;
   }
 }

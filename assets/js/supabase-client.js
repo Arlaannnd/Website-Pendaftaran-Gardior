@@ -141,7 +141,7 @@ export async function requireAuth(loginPath = "login.html") {
  */
 export async function requireAdmin({
   loginPath = "login.html",
-  homePath = "index.html",
+  homePath = "../index.html",
 } = {}) {
   const session = await getSession();
   if (!session) {

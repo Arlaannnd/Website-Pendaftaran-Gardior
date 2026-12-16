@@ -109,10 +109,14 @@ export async function updatePassword(newPassword) {
   return data;
 }
 
+export function getRootIndexPath() {
+  return window.location.pathname.includes("/html/") ? "../index.html" : "index.html";
+}
+
 /**
  * Keluar dari sesi Supabase saat ini.
  */
-export async function logoutAccount(redirectPath = "index.html") {
+export async function logoutAccount(redirectPath = getRootIndexPath()) {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
   if (redirectPath) {
@@ -123,7 +127,7 @@ export async function logoutAccount(redirectPath = "index.html") {
 /**
  * Pasang handler klik logout untuk tombol yang cocok dengan selector.
  */
-export function bindLogoutTriggers(selector = "[data-admin-logout]", redirectPath = "index.html") {
+export function bindLogoutTriggers(selector = "[data-admin-logout]", redirectPath = getRootIndexPath()) {
   document.querySelectorAll(selector).forEach((btn) => {
     if (btn.dataset.logoutBound === "1") return;
     btn.dataset.logoutBound = "1";

@@ -888,10 +888,12 @@ async function initAdminDetailBerkasPage() {
           catatanInternal: noteArea?.value.trim() || null,
         });
         renderBadgeState(newStatus);
-        showToast("Berkas pendaftar berhasil disetujui!");
+        showToast("Berkas pendaftar berhasil disetujui! Mengalihkan ke dasbor...");
+        setTimeout(() => {
+          window.location.replace("admin-dashboard.html");
+        }, 700);
       } catch (err) {
         showToast(getFriendlyErrorMessage(err));
-      } finally {
         btnApprove.disabled = false;
       }
     });
@@ -1043,10 +1045,10 @@ async function initAdminPages() {
     return;
   }
 
-  const authCtx = await requireAdmin({ loginPath: "login.html", homePath: "index.html" });
+  const authCtx = await requireAdmin({ loginPath: "login.html", homePath: "../index.html" });
   if (!authCtx) return;
 
-  bindLogoutTriggers("[data-admin-logout]", "index.html");
+  bindLogoutTriggers("[data-admin-logout]", "../index.html");
 
   await initAdminDashboardPage();
   await initAdminKelolaAnggotaPage();
