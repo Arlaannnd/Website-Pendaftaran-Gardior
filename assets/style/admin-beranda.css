@@ -2,6 +2,30 @@
  * GARDIOR FA — BERANDA ADMIN INLINE EDIT (admin-beranda.html)
  * ========================================================================== */
 
+/* Navbar Icon-Only Actions (Dasbor & Keluar) */
+.admin-nav-icon--dash {
+  background-color: #eff6ff;
+  border-color: #dbeafe;
+  color: var(--brand-blue);
+}
+
+.admin-nav-icon--dash:hover {
+  background-color: #dbeafe;
+  color: var(--brand-blue-hover);
+}
+
+.admin-nav-icon--logout {
+  background-color: #fff1f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.admin-nav-icon--logout:hover {
+  background-color: #ffe4e6;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
 .admin-edit-pill {
   display: inline-flex;
   align-items: center;
@@ -117,6 +141,62 @@ body:has(#adminEditModal:not(.hidden)) {
   border-radius: 10px;
 }
 
+@media (max-width: 768px) {
+  .page-admin-home .hero-card--admin {
+    min-height: 460px;
+    padding: 36px 24px;
+  }
+
+  .admin-info-fee-grid {
+    margin-top: 36px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-nav-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-nav-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .page-admin-home .hero-card--admin {
+    min-height: 0;
+    border-radius: 18px;
+    padding: 145px 18px 20px;
+  }
+
+  .admin-edit-pill--hero {
+    margin-bottom: 12px;
+  }
+
+  .admin-info-fee-grid {
+    margin-top: 28px;
+  }
+
+  .section-header--editable {
+    gap: 12px;
+  }
+
+  .admin-edit-pill--light {
+    padding: 6px 12px;
+    font-size: 11.5px;
+    margin-top: 2px;
+  }
+
+  .page-admin-home .schedule-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .page-admin-home .schedule-time {
+    text-align: right;
+  }
+}
+
 @media (max-width: 520px) {
   #adminEditModal.modal-backdrop {
     padding: 16px 12px;
@@ -124,6 +204,16 @@ body:has(#adminEditModal:not(.hidden)) {
 
   #adminEditModal .modal-card {
     padding: 22px 18px 18px;
+  }
+
+  #adminEditModal .ea-form-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  #adminEditModal .ea-form-footer .btn {
+    width: 100%;
   }
 }
 
