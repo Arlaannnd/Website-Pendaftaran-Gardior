@@ -963,6 +963,11 @@ select {
     border-radius: 8px;
   }
 
+  .nav-actions .btn.btn-admin-pill {
+    border-radius: 999px;
+    padding: 8px 16px;
+  }
+
   .footer,
   .site-footer {
     padding: 18px 0;

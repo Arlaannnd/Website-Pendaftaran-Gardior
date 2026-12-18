@@ -371,11 +371,42 @@ export async function exportAnggotaToPDF(anggotaList, filename = "data-anggota-g
  * ========================================================================== */
 
 const STATUS_UI_MAP = {
-  MENUNGGU_VERIFIKASI: { tone: "amber", label: "Menunggu Verifikasi" },
-  DISETUJUI: { tone: "cyan", label: "Disetujui" },
-  SUDAH_DIHUBUNGI: { tone: "blue", label: "Sudah Dihubungi" },
-  SELESAI: { tone: "green", label: "Selesai" },
-  DITOLAK: { tone: "red", label: "Ditolak" },
+  MENUNGGU_VERIFIKASI: {
+    tone: "amber",
+    label: "Menunggu",
+    badgeIcon: '<span class="ad-badge-dot" aria-hidden="true"></span>',
+    nameIcon: "",
+  },
+  DISETUJUI: {
+    tone: "cyan",
+    label: "Disetujui",
+    badgeIcon:
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>',
+    nameIcon:
+      '<span class="ad-name-icon ad-name-icon--cyan" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 2.4 3.4-.3 1 3.3 3 1.7-1 3.3 1 3.3-3 1.7-1 3.3-3.4-.3L12 22l-2.4-2.4-3.4.3-1-3.3-3-1.7 1-3.3-1-3.3 3-1.7 1-3.3 3.4.3z" /><polyline points="9 12 11 14 15 10" /></svg></span>',
+  },
+  SUDAH_DIHUBUNGI: {
+    tone: "blue",
+    label: "Sudah Dihubungi",
+    badgeIcon:
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>',
+    nameIcon:
+      '<span class="ad-name-icon ad-name-icon--blue" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><line x1="8" y1="9" x2="16" y2="9" /><line x1="8" y1="13" x2="13" y2="13" /></svg></span>',
+  },
+  SELESAI: {
+    tone: "green",
+    label: "Selesai",
+    badgeIcon:
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>',
+    nameIcon: "",
+  },
+  DITOLAK: {
+    tone: "red",
+    label: "Ditolak",
+    badgeIcon:
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><line x1="6" y1="6" x2="18" y2="18" /></svg>',
+    nameIcon: "",
+  },
 };
 
 const FILTER_TO_DB = {
@@ -488,9 +519,28 @@ async function initAdminDashboardPage() {
     }
   }
 
+  function getActionsClass(item) {
+    if (item.status === "SELESAI") return "ad-actions ad-actions--stack";
+    if (item.status === "DITOLAK") return "ad-actions ad-actions--rejected";
+    return "ad-actions";
+  }
+
   function renderActions(item) {
-    if (item.status === "MENUNGGU_VERIFIKASI" || item.status === "DITOLAK") {
-      return `<a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft ad-btn-soft--wide">Lihat</a>`;
+    const eyeIcon =
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>';
+    const chatIcon =
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><line x1="8" y1="9" x2="16" y2="9" /><line x1="8" y1="13" x2="13" y2="13" /></svg>';
+    const checkCircleIcon =
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>';
+
+    if (item.status === "MENUNGGU_VERIFIKASI") {
+      return `<a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft ad-btn-soft--wide">Lihat Berkas</a>`;
+    }
+    if (item.status === "DITOLAK") {
+      return `
+        <span class="ad-archive-note">Arsip riwayat</span>
+        <a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft">${eyeIcon}Lihat</a>
+      `;
     }
     if (item.status === "DISETUJUI") {
       return `
@@ -501,19 +551,20 @@ async function initAdminDashboardPage() {
     }
     if (item.status === "SUDAH_DIHUBUNGI") {
       return `
-        <a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft">Lihat</a>
-        <button type="button" class="ad-btn ad-btn-primary" data-action="confirm-pay" data-id="${item.id}">Konfirmasi Pembayaran</button>
+        <button type="button" class="ad-btn ad-btn-wa" data-action="wa-resend" data-id="${item.id}">${chatIcon}Hubungi Ulang WA</button>
+        <a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft">${eyeIcon}Lihat</a>
+        <button type="button" class="ad-btn ad-btn-primary" data-action="confirm-pay" data-id="${item.id}">${checkCircleIcon}Konfirmasi Pembayaran</button>
       `;
     }
     if (item.status === "SELESAI") {
       const anggotaId = item.anggota?.[0]?.id || item.anggota?.id || "";
       return `
-        <a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft">Lihat</a>
         ${
           anggotaId
             ? `<a href="admin-lihat-anggota.html?id=${anggotaId}" class="ad-btn ad-btn-primary">Lihat Anggota</a>`
             : ""
         }
+        <a href="admin-lihat-berkas.html?id=${item.id}" class="ad-btn ad-btn-soft">${eyeIcon}Lihat Berkas</a>
       `;
     }
     return "";
@@ -524,7 +575,16 @@ async function initAdminDashboardPage() {
     emptyState.classList.toggle("hidden", allApplicants.length > 0);
 
     for (const item of allApplicants) {
-      const meta = STATUS_UI_MAP[item.status] || { tone: "blue", label: item.status };
+      const meta = STATUS_UI_MAP[item.status] || { tone: "blue", label: item.status, badgeIcon: "", nameIcon: "" };
+      const rejectionHtml =
+        item.status === "DITOLAK" && item.alasan_penolakan
+          ? `
+            <div class="ad-rejection-box">
+              <span class="ad-rejection-label">Alasan Penolakan:</span>
+              <span class="ad-rejection-reason">${escapeHtml(item.alasan_penolakan)}</span>
+            </div>
+          `
+          : "";
       const card = document.createElement("article");
       card.className = "ad-card";
       card.innerHTML = `
@@ -532,16 +592,19 @@ async function initAdminDashboardPage() {
           <div class="ad-avatar ad-avatar-${meta.tone}">${escapeHtml(getInitials(item.nama_lengkap))}</div>
           <div class="ad-info">
             <div class="ad-name-row">
-              <span class="ad-name">${escapeHtml(item.nama_lengkap)}</span>
-              <span class="ad-badge ad-badge-${meta.tone}">${escapeHtml(meta.label)}</span>
-              ${item.status === "DITOLAK" && item.alasan_penolakan ? `<span class="ad-badge ad-badge-red">${escapeHtml(item.alasan_penolakan)}</span>` : ""}
+              <div class="ad-name-group">
+                <span class="ad-name">${escapeHtml(item.nama_lengkap)}</span>
+                ${meta.nameIcon || ""}
+              </div>
+              <span class="ad-badge ad-badge-${meta.tone}">${meta.badgeIcon || ""}${escapeHtml(meta.label)}</span>
             </div>
             <p class="ad-meta">
-              Tgl daftar: ${formatDateIndo(item.created_at)} &middot; ${escapeHtml(item.posisi_bermain)}
+              Tgl daftar: ${formatDateIndo(item.created_at)}${item.posisi_bermain ? ` &middot; ${escapeHtml(item.posisi_bermain)}` : ""}
             </p>
           </div>
         </div>
-        <div class="ad-actions">${renderActions(item)}</div>
+        ${rejectionHtml}
+        <div class="${getActionsClass(item)}">${renderActions(item)}</div>
       `;
       listEl.appendChild(card);
     }
@@ -607,6 +670,16 @@ async function initAdminDashboardPage() {
       } catch (err) {
         showToast(getFriendlyErrorMessage(err));
       }
+    } else if (actionBtn.dataset.action === "wa-resend") {
+      const waUrl = buildWhatsAppUrl(
+        item.no_whatsapp,
+        `Halo, kami Admin Gardior FA menindaklanjuti pendaftaran atas nama ${item.nama_lengkap}.`
+      );
+      if (!waUrl) {
+        showToast("Nomor WhatsApp pendaftar tidak tersedia.");
+        return;
+      }
+      window.open(waUrl, "_blank", "noopener");
     } else if (actionBtn.dataset.action === "confirm-pay") {
       activePayApplicant = item;
       document.getElementById("adPaySubtitle").textContent = `Konfirmasi pembayaran untuk ${item.nama_lengkap}.`;

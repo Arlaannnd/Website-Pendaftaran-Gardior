@@ -167,6 +167,33 @@
   min-height: 86px;
 }
 
+.ad-stat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ad-stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+
+.ad-stat-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+}
+
+.ad-stat-badge-icon {
+  display: none;
+}
+
 .ad-stat-label {
   font-size: 11.5px;
   font-weight: 700;
@@ -293,13 +320,16 @@
   border-radius: 16px;
   padding: 18px 20px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px 16px;
   box-shadow: var(--shadow-step);
 }
 
 .ad-card-left {
+  order: 1;
+  flex: 1 1 260px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -325,6 +355,7 @@
 .ad-avatar-red   { background-color: #ffe4e6; color: #e11d48; }
 
 .ad-info {
+  flex: 1;
   min-width: 0;
 }
 
@@ -336,21 +367,54 @@
   margin-bottom: 3px;
 }
 
+.ad-name-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
 .ad-name {
   font-size: 15px;
   font-weight: 800;
   color: var(--text-primary);
 }
 
+.ad-name-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ad-name-icon--cyan {
+  color: #0891b2;
+}
+
+.ad-name-icon--blue {
+  color: #1d4ed8;
+}
+
 .ad-badge {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   padding: 2px 10px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
   border: 1px solid transparent;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ad-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
 }
 
 .ad-badge-amber { background-color: #fffbeb; border-color: #fde68a; color: #b45309; }
@@ -369,7 +433,37 @@
   color: var(--text-muted);
 }
 
+.ad-rejection-box {
+  order: 3;
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: #fff1f2;
+  border: 1px solid #ffe4e6;
+}
+
+.ad-rejection-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.ad-rejection-reason {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #dc2626;
+  text-align: right;
+}
+
 .ad-actions {
+  order: 2;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -377,10 +471,18 @@
   flex-wrap: wrap;
 }
 
+.ad-archive-note {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
 .ad-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   padding: 9px 16px;
   border-radius: 10px;
   font-size: 12.5px;
@@ -410,12 +512,12 @@
 }
 
 .ad-btn-wa {
-  background-color: #059669;
+  background-color: #16a34a;
   color: #ffffff;
 }
 
 .ad-btn-wa:hover {
-  background-color: #047857;
+  background-color: #15803d;
 }
 
 .ad-btn-primary {
@@ -439,22 +541,191 @@
 
 /* Responsive Dasbor Admin */
 @media (max-width: 720px) {
-  .ad-stat-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .ad-card {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ad-card-left {
+    flex: none;
+    width: 100%;
     align-items: flex-start;
   }
 
-  .ad-actions {
+  .ad-rejection-box {
+    order: 2;
+    flex-basis: auto;
     width: 100%;
-    justify-content: flex-end;
+  }
+
+  .ad-actions {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .ad-actions > .ad-btn:only-child,
+  .ad-actions > .ad-btn-primary {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .ad-actions.ad-actions--stack {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-actions.ad-actions--rejected {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .ad-btn-soft--wide {
     min-width: 0;
     width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-admin-dash .sp-page-header {
+    text-align: left;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 22px 16px 14px;
+  }
+
+  .page-admin-dash .sp-page-title {
+    font-size: 26px;
+    margin-bottom: 6px;
+  }
+
+  .page-admin-dash .sp-page-subtitle {
+    font-size: 13.5px;
+    margin-bottom: 12px;
+  }
+
+  .page-admin-dash .sp-title-bar {
+    margin: 0;
+    width: 48px;
+    height: 4px;
+  }
+
+  .ad-main {
+    padding: 8px 16px 48px;
+    gap: 14px;
+  }
+
+  .ad-tabs-wrap {
+    margin-bottom: 0;
+  }
+
+  .ad-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ad-tab {
+    min-width: 0;
+    width: 100%;
+    padding: 10px 12px;
+  }
+
+  .ad-summary-card {
+    padding: 16px;
+  }
+
+  .ad-summary-top {
+    margin-bottom: 14px;
+  }
+
+  .ad-progress-bars {
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+
+  .ad-pbar {
+    height: 4px;
+  }
+
+  .ad-stat-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .ad-stat-box {
+    grid-column: span 2;
+    min-height: 78px;
+    padding: 11px 12px;
+  }
+
+  .ad-stat-box--wide {
+    grid-column: span 3;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 72px;
+    padding: 12px 14px;
+  }
+
+  .ad-stat-badge-icon {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ad-stat-green .ad-stat-badge-icon {
+    background-color: #d1fae5;
+    color: #059669;
+    border: 1.5px solid #34d399;
+  }
+
+  .ad-stat-red .ad-stat-badge-icon {
+    background-color: #ffe4e6;
+    color: #dc2626;
+    border: 1.5px solid #f87171;
+  }
+
+  .ad-filters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .ad-filter-pill {
+    width: 100%;
+    justify-content: center;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .ad-card {
+    padding: 16px;
+  }
+
+  .ad-card-left {
+    gap: 12px;
+  }
+
+  .ad-name-row {
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .ad-btn {
+    padding: 10px 14px;
+    font-size: 13px;
   }
 }
