@@ -163,3 +163,91 @@
   color: #ffffff;
   letter-spacing: -0.01em;
 }
+
+/* Responsive Autentikasi (login.html, register.html) */
+@media (max-width: 640px) {
+  .auth-main {
+    align-items: flex-start;
+    padding: 16px 16px 32px;
+  }
+
+  .auth-card {
+    max-width: 460px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .auth-card-header {
+    padding: 26px 20px 24px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 26px rgba(6, 18, 48, 0.14);
+  }
+
+  .auth-logo-link {
+    margin-bottom: 12px;
+  }
+
+  .auth-logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  .auth-title {
+    font-size: 24px;
+    margin-bottom: 5px;
+  }
+
+  .auth-subtitle {
+    font-size: 12.5px;
+  }
+
+  .auth-card-body {
+    padding: 0;
+  }
+
+  .auth-tabs {
+    margin-bottom: 20px;
+  }
+
+  .auth-form {
+    gap: 16px;
+  }
+
+  .auth-field label {
+    font-size: 12.5px;
+  }
+
+  .page-auth .input-with-icon input {
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+    border-radius: 12px;
+    padding: 13px 14px 13px 42px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+
+  .page-auth .input-with-icon.has-right-icon input {
+    padding-right: 44px;
+  }
+
+  .auth-submit-btn {
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 14.5px;
+    margin-top: 4px;
+  }
+
+  .auth-promo-banner {
+    margin-top: 32px;
+    height: 98px;
+    border-radius: 14px;
+    padding: 0 18px;
+  }
+
+  .auth-promo-title {
+    font-size: 16.5px;
+  }
+}
